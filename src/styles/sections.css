@@ -19,7 +19,8 @@
 .hero__word b { display: inline-block; font-weight: 400; animation: letter 6s var(--ease-breath) infinite; animation-delay: calc(var(--i, 0) * -0.22s); will-change: transform; }
 @keyframes letter { 0%, 100% { transform: translateY(0) scale(1); } 45% { transform: translateY(-3.5%) scale(1.025, 1.04); } }
 .hero__expand { grid-area: expand; font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: rgb(255 238 181 / 0.85); max-width: 32ch; }
-.hero__lead { grid-area: lead; max-width: 46ch; color: rgb(255 250 240 / 0.86); }
+.hero__lead { grid-area: lead; max-width: 46ch; color: rgb(255 250 240 / 0.9); }
+.hero__lead, .hero__expand, .hero .kicker { text-shadow: 0 1px 14px rgb(12 22 49 / 0.8), 0 0 3px rgb(12 22 49 / 0.6); }
 .hero__cta { grid-area: cta; display: flex; gap: 0.7rem; }
 .hero__dates { position: absolute; left: var(--gutter); top: calc(var(--nav-h) + 3.5rem); padding: 0.9rem 1.1rem; border-radius: var(--r-md); display: grid; gap: 0.35rem; font-weight: 700; font-size: 0.95rem; }
 .hero__dates span { margin-right: 0.6rem; color: var(--butter); }

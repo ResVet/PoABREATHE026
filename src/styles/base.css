@@ -208,7 +208,8 @@ body.on-light .nav__links a:hover, body.on-light .nav__links a.is-active { backg
 .menu a span { font-family: var(--font-mono); font-size: 0.8rem; color: var(--red-soft); }
 
 /* ---------- ruler (left section index) ---------- */
-.ruler { position: fixed; left: clamp(0.9rem, 1.6vw, 1.6rem); top: 50%; translate: 0 -50%; z-index: 40; display: flex; gap: 0.7rem; align-items: stretch; font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.ruler { position: fixed; left: clamp(0.9rem, 1.6vw, 1.6rem); top: 50%; translate: 0 -50%; z-index: 40; display: flex; gap: 0.7rem; align-items: stretch; font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.1em; text-transform: uppercase;  transition: opacity 0.5s var(--ease-out); }
+.ruler.is-quiet { opacity: 0; pointer-events: none; }
 .ruler ol { display: grid; gap: 0.55rem; }
 .ruler li { opacity: 0.38; transition: opacity 0.3s, translate 0.4s var(--ease-out); }
 .ruler li.is-active { opacity: 1; translate: 4px 0; color: var(--butter); }

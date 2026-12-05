@@ -57,6 +57,7 @@ export function createNav({ scrollTo }) {
   const links = $$('.nav__links a');
   const rulerItems = $$('.ruler li');
   const rulerFill = $('[data-ruler-fill]');
+  const ruler = $('.ruler');
   let lastY = 0;
 
   const setMenu = (open) => {
@@ -98,6 +99,7 @@ export function createNav({ scrollTo }) {
       links.forEach((l) => l.classList.toggle('is-active', l.getAttribute('href') === `#${id}`));
       rulerItems.forEach((li) => li.classList.toggle('is-active', li.dataset.for === id));
       rulerFill.style.setProperty('--p', docProgress.toFixed(4));
+      ruler.classList.toggle('is-quiet', sceneName === 'hero'); // the hero text starts where the index sits
     },
   };
 }
