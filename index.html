@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>BREATHE · Point of Action FK Unsri 2026</title>
+  <meta name="description" content="BREATHE (Building Respiratory Education and Awareness Towards Healthier Environment) adalah proyek pertama ASTRAMEDICA, FK Unsri 2026: edukasi ISPA, pemeriksaan kesehatan, dan kampanye napas sehat di Palembang, 9 dan 10 Januari 2027.">
+  <meta name="theme-color" content="#1A2D54">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="canonical" href="https://poabreathe2026.netlify.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:title" content="BREATHE · Point of Action FK Unsri 2026">
+  <meta property="og:description" content="Be Aware, Breathe with Care! Edukasi ISPA dan kampanye napas sehat dari ASTRAMEDICA, FK Unsri. 9 dan 10 Januari 2027, Palembang.">
+  <meta property="og:url" content="https://poabreathe2026.netlify.app/">
+  <meta property="og:image" content="https://poabreathe2026.netlify.app/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="/models/lungs.glb" as="fetch" type="model/gltf-binary" crossorigin>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    "name": "BREATHE · Point of Action FK Unsri 2026",
+    "description": "Edukasi kesehatan pernapasan dan pencegahan ISPA: talkshow, games, senam bersama, booth edukasi, dan pemeriksaan kesehatan.",
+    "startDate": "2027-01-09",
+    "endDate": "2027-01-10",
+    "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+    "eventStatus": "https://schema.org/EventScheduled",
+    "location": [
+      { "@type": "Place", "name": "Ballroom Bank Mandiri", "address": "Palembang, Sumatera Selatan" },
+      { "@type": "Place", "name": "Monumen Perjuangan Rakyat (Monpera) dan Car Free Day Jl. Jenderal Sudirman", "address": "Palembang, Sumatera Selatan" }
+    ],
+    "image": "https://poabreathe2026.netlify.app/og.jpg",
+    "organizer": { "@type": "Organization", "name": "BEM KM FK Universitas Sriwijaya", "email": "pointofaction2026@gmail.com", "url": "https://www.instagram.com/poa.breathe/" }
+  }
+  </script>
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body class="is-loading">
+  <a class="skip" href="#isi">Langsung ke isi</a>
+
+  <div class="loader" aria-hidden="true">
+    <div class="loader__mark"><svg class="loader__lines" viewBox="-1.7 -1.45 3.4 2.9"></svg></div>
+    <p class="loader__phase"><span data-loader-phase>Tarik napas</span></p>
+    <p class="loader__count"><span data-loader-count>0</span>%</p>
+  </div>
+
+  <div class="sky" aria-hidden="true"><div class="sky__rays"></div><div class="sky__paper"></div><div class="sky__grid"></div></div>
+  <canvas class="gl" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="nav" data-nav>
+    <a class="nav__brand" href="#top" aria-label="BREATHE, kembali ke atas">
+      <img src="/brand/logo-secondary.svg" alt="" width="44" height="37">
+      <span class="nav__word">BREATHE</span>
+      <span class="nav__meta">PoA FK Unsri 2026</span>
+    </a>
+    <nav class="nav__links" aria-label="Bagian situs">
+      <a href="#tentang">Tentang</a>
+      <a href="#logo">Logo</a>
+      <a href="#ruri-ora">Ruri &amp; Ora</a>
+      <a href="#ispa">ISPA</a>
+      <a href="#acara">Acara</a>
+      <a href="#merch">Merch</a>
+    </nav>
+    <div class="nav__actions">
+      <button class="btn-sound" type="button" data-sound aria-pressed="false" aria-label="Suara napas">
+        <span class="btn-sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </button>
+      <button class="btn-cart glass" type="button" data-cart-open aria-label="Buka keranjang">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1.2 11.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+        <span class="btn-cart__count" data-cart-count aria-live="polite">0</span>
+      </button>
+      <button class="nav__menu" type="button" data-menu aria-expanded="false" aria-controls="menu">Menu</button>
+    </div>
+  </header>
+
+  <div class="menu" id="menu" data-menu-panel hidden>
+    <nav aria-label="Menu utama">
+      <a href="#tentang"><span>01</span>Tentang</a>
+      <a href="#logo"><span>02</span>Filosofi logo</a>
+      <a href="#ruri-ora"><span>03</span>Ruri &amp; Ora</a>
+      <a href="#ispa"><span>04</span>Kenali ISPA</a>
+      <a href="#acara"><span>05</span>Acara</a>
+      <a href="#merch"><span>06</span>Merch</a>
+      <a href="#feed"><span>07</span>Feed</a>
+      <a href="#panitia"><span>08</span>Panitia</a>
+      <a href="/panitia/"><span>&#8599;</span>Ruang panitia</a>
+    </nav>
+  </div>
+
+  <aside class="ruler" aria-hidden="true">
+    <ol>
+      <li data-for="top">Top</li><li data-for="tentang">Tentang</li><li data-for="logo">Logo</li><li data-for="ruri-ora">Ruri &amp; Ora</li>
+      <li data-for="ispa">ISPA</li><li data-for="acara">Acara</li><li data-for="merch">Merch</li><li data-for="feed">Feed</li><li data-for="panitia">Panitia</li>
+    </ol>
+    <span class="ruler__bar"><i data-ruler-fill></i></span>
+  </aside>
+
+  <aside class="hud glass" aria-label="Monitor napas">
+    <div class="hud__head"><span>Monitor napas</span><span class="hud__live"><i></i>Live</span></div>
+    <dl>
+      <div><dt>Fase</dt><dd data-hud-phase>Tarik napas</dd></div>
+      <div><dt>Laju</dt><dd><span data-hud-rr>12</span> x/menit</dd></div>
+      <div><dt>ISPU</dt><dd><span data-hud-ispu>42</span> <small data-hud-ispu-label>Baik</small></dd></div>
+    </dl>
+    <canvas class="hud__trace" width="240" height="56" data-hud-trace></canvas>
+  </aside>
+
+  <main id="isi">
+    <!-- HERO -->
+    <section class="hero" id="top" data-scene="hero">
+      <div class="hero__inner">
+        <p class="kicker"><span>Point of Action FK Unsri 2026</span><span>by ASTRAMEDICA</span></p>
+        <h1 class="hero__title" aria-label="BREATHE">
+          <span class="hero__word" aria-hidden="true"><b>B</b><b>R</b><b>E</b><b>A</b><b>T</b><b>H</b><b>E</b></span>
+        </h1>
+        <p class="hero__expand">Building Respiratory Education and Awareness Towards Healthier Environment</p>
+        <p class="hero__lead">Proyek pertama ASTRAMEDICA, angkatan 2026 Pendidikan Dokter FK Unsri. Dua hari belajar soal napas dan ISPA bareng warga Palembang.</p>
+        <div class="hero__cta">
+          <a class="btn btn--butter" href="#acara">Lihat acaranya</a>
+          <a class="btn btn--glass glass" href="#merch">Pre-order merch</a>
+        </div>
+      </div>
+      <div class="hero__dates glass">
+        <p><span class="mono">Day 1</span>Sabtu, 9 Januari 2027</p>
+        <p><span class="mono">Day 2</span>Minggu, 10 Januari 2027</p>
+      </div>
+      <button class="hold" type="button" data-hold aria-describedby="hold-hint">
+        <span class="hold__ring" aria-hidden="true"><i data-hold-fill></i></span>
+        <span class="hold__label" data-hold-label>Tahan untuk tarik napas</span>
+      </button>
+      <p class="sr-only" id="hold-hint">Tekan dan tahan tombol ini, atau tombol spasi, untuk membuat paru-paru 3D menarik napas dalam.</p>
+      <p class="scroll-cue mono" aria-hidden="true"><span>Gulir</span><i></i></p>
+    </section>
+
+    <!-- TENTANG -->
+    <section class="about" id="tentang" data-scene="about" data-light>
+      <div class="wrap">
+        <p class="kicker kicker--dark"><span class="mono">01</span><span>Tentang BREATHE</span></p>
+        <h2 class="statement" data-words>Napas yang sehat sering kita anggap biasa, sampai asap rokok, polusi, debu, atau kabut asap mulai mengganggunya.</h2>
+        <div class="about__grid">
+          <div class="about__text">
+            <p>BREATHE adalah kegiatan edukasi dan kampanye kesehatan pernapasan dari panitia Point of Action FK Unsri 2026. Selama dua hari kami mengajak warga Kota Palembang mengenal ISPA: penyebab, gejala, faktor risiko, dan cara mencegahnya.</p>
+            <p>Kami mahasiswa kedokteran, dan kami percaya edukasi kesehatan lebih mudah diingat kalau dialami langsung. Jadi BREATHE berisi talkshow, permainan, senam bersama, booth edukasi, dan pemeriksaan kesehatan.</p>
+          </div>
+          <ol class="acronym" aria-label="Kepanjangan BREATHE">
+            <li><b>B</b><span>Building</span></li>
+            <li><b>R</b><span>Respiratory</span></li>
+            <li><b>E</b><span>Education</span></li>
+            <li><b>A</b><span>and Awareness</span></li>
+            <li><b>T</b><span>Towards</span></li>
+            <li><b>H</b><span>Healthier</span></li>
+            <li><b>E</b><span>Environment</span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- FILOSOFI LOGO -->
+    <section class="philo" id="logo" data-scene="philo">
+      <div class="philo__sticky">
+        <div class="wrap philo__head">
+          <p class="kicker"><span class="mono">02</span><span>Filosofi logo</span></p>
+          <h2 class="title">Satu paru-paru, tiga makna</h2>
+          <div class="philo__toggle glass" role="group" aria-label="Versi logo">
+            <button type="button" data-logo-variant="secondary" aria-pressed="true">Versi butter</button>
+            <button type="button" data-logo-variant="primary" aria-pressed="false">Versi navy (utama)</button>
+          </div>
+        </div>
+        <ol class="philo__notes">
+          <li class="note glass" data-part="lungs">
+            <span class="note__pin" aria-hidden="true"></span>
+            <h3>Paru-paru</h3>
+            <p>Elemen utama logo. Paru-paru mewakili fokus BREATHE, yaitu kesehatan sistem pernapasan dan kesadaran terhadap ISPA, sekaligus pengingat untuk menjaga fungsi napas demi kualitas hidup.</p>
+          </li>
+          <li class="note glass" data-part="pulse">
+            <span class="note__pin" aria-hidden="true"></span>
+            <h3>Stetoskop dan garis denyut</h3>
+            <p>Stetoskop melambangkan peran tenaga medis dalam pelayanan, edukasi, dan pencegahan penyakit, termasuk auskultasi paru untuk menilai kondisi napas. Garis denyut menggambarkan kehidupan dan pentingnya mengenali tanda gangguan kesehatan sejak dini.</p>
+          </li>
+          <li class="note glass" data-part="flowers">
+            <span class="note__pin" aria-hidden="true"></span>
+            <h3>Dua mahkota bunga</h3>
+            <p>Bentuknya terinspirasi dari alveolus. Dua bunga melambangkan generasi tua dan muda yang saling terhubung, memberi ruang dan pengetahuan bagi generasi muda untuk tumbuh, seperti alveolus yang memberi oksigen bagi kehidupan. Karena itu kita perlu menjaga bumi dan mengajak orang di sekitar kita ikut peduli.</p>
+          </li>
+        </ol>
+        <p class="philo__hint mono" aria-hidden="true">Klik bunga untuk mekar lagi</p>
+      </div>
+    </section>
+
+    <!-- RURI & ORA -->
+    <section class="mascots" id="ruri-ora" data-scene="haze">
+      <div class="haze-story" aria-label="Cerita kabut asap">
+        <p class="haze-story__line" data-haze-line="0">Suatu hari, kabut asap menyelimuti hutan.</p>
+        <p class="haze-story__line" data-haze-line="1">Ora mulai batuk dan sulit bernapas. Ruri tahu ini bukan hal sepele.</p>
+        <p class="haze-story__line" data-haze-line="2">Ruri membawa keluarganya ke tempat yang udaranya lebih bersih, lalu mencari pertolongan.</p>
+      </div>
+      <div class="wrap">
+        <p class="kicker"><span class="mono">03</span><span>Ruri &amp; Ora</span></p>
+        <h2 class="title">Kenalan sama Ruri &amp; Ora</h2>
+        <p class="lede">Dua orang utan yang menemani perjalanan BREATHE. Beda gaya, sama hangatnya.</p>
+        <div class="chars">
+          <article class="char glass" data-char="ruri">
+            <div class="char__views" data-views>
+              <picture class="is-on"><source type="image/avif" srcset="/img/feed/ruri-front-640.avif 640w, /img/feed/ruri-front-1080.avif 1080w" sizes="(min-width: 900px) 30vw, 80vw"><img src="/img/feed/ruri-front-640.webp" srcset="/img/feed/ruri-front-640.webp 640w, /img/feed/ruri-front-1080.webp 1080w" sizes="(min-width: 900px) 30vw, 80vw" alt="Ruri tampak depan: memakai jas putih, stetoskop, dan masker di dagu" width="640" height="850" loading="lazy" decoding="async"></picture>
+              <picture><source type="image/avif" srcset="/img/feed/ruri-side-640.avif 640w, /img/feed/ruri-side-1080.avif 1080w" sizes="(min-width: 900px) 30vw, 80vw"><img src="/img/feed/ruri-side-640.webp" srcset="/img/feed/ruri-side-640.webp 640w, /img/feed/ruri-side-1080.webp 1080w" sizes="(min-width: 900px) 30vw, 80vw" alt="Ruri tampak samping, melirik dengan mata berbulu lentik" width="640" height="850" loading="lazy" decoding="async"></picture>
+              <picture><source type="image/avif" srcset="/img/feed/ruri-back-640.avif 640w, /img/feed/ruri-back-1080.avif 1080w" sizes="(min-width: 900px) 30vw, 80vw"><img src="/img/feed/ruri-back-640.webp" srcset="/img/feed/ruri-back-640.webp 640w, /img/feed/ruri-back-1080.webp 1080w" sizes="(min-width: 900px) 30vw, 80vw" alt="Ruri tampak belakang dengan bulu yang tebal" width="640" height="850" loading="lazy" decoding="async"></picture>
+            </div>
+            <div class="char__tabs" role="group" aria-label="Pilih tampilan Ruri">
+              <button type="button" aria-pressed="true">Depan</button><button type="button" aria-pressed="false">Samping</button><button type="button" aria-pressed="false">Belakang</button>
+            </div>
+            <div class="char__body">
+              <h3>Ruri</h3>
+              <p class="char__role mono">Induk orang utan</p>
+              <p>Ruri selalu menjaga anaknya dengan penuh kasih. Saat kabut asap menyelimuti hutan dan si kecil mulai batuk serta sulit bernapas, Ruri tahu ini bukan hal sepele. Ia mengajak keluarganya berlindung di tempat yang lebih bersih dan mencari pertolongan.</p>
+              <p class="char__moral">Seperti Ruri, kita perlu peka terhadap gejala ISPA pada orang tersayang dan segera bertindak dengan tepat.</p>
+            </div>
+          </article>
+          <article class="char glass" data-char="ora">
+            <div class="char__views" data-views>
+              <picture class="is-on"><source type="image/avif" srcset="/img/feed/ora-front-640.avif 640w, /img/feed/ora-front-1080.avif 1080w" sizes="(min-width: 900px) 30vw, 80vw"><img src="/img/feed/ora-front-640.webp" srcset="/img/feed/ora-front-640.webp 640w, /img/feed/ora-front-1080.webp 1080w" sizes="(min-width: 900px) 30vw, 80vw" alt="Ora tampak depan: memakai baju overall navy dan menjulurkan lidah" width="640" height="850" loading="lazy" decoding="async"></picture>
+              <picture><source type="image/avif" srcset="/img/feed/ora-side-640.avif 640w, /img/feed/ora-side-1080.avif 1080w" sizes="(min-width: 900px) 30vw, 80vw"><img src="/img/feed/ora-side-640.webp" srcset="/img/feed/ora-side-640.webp 640w, /img/feed/ora-side-1080.webp 1080w" sizes="(min-width: 900px) 30vw, 80vw" alt="Ora tampak samping dengan tatapan penasaran" width="640" height="850" loading="lazy" decoding="async"></picture>
+              <picture><source type="image/avif" srcset="/img/feed/ora-back-640.avif 640w, /img/feed/ora-back-1080.avif 1080w" sizes="(min-width: 900px) 30vw, 80vw"><img src="/img/feed/ora-back-640.webp" srcset="/img/feed/ora-back-640.webp 640w, /img/feed/ora-back-1080.webp 1080w" sizes="(min-width: 900px) 30vw, 80vw" alt="Ora tampak belakang, bulunya mengembang" width="640" height="850" loading="lazy" decoding="async"></picture>
+            </div>
+            <div class="char__tabs" role="group" aria-label="Pilih tampilan Ora">
+              <button type="button" aria-pressed="true">Depan</button><button type="button" aria-pressed="false">Samping</button><button type="button" aria-pressed="false">Belakang</button>
+            </div>
+            <div class="char__body">
+              <h3>Ora</h3>
+              <p class="char__role mono">Anak Ruri</p>
+              <p>Ora anak yang ceria, bersemangat, dan penuh harapan, dengan rasa ingin tahu yang besar. Belakangan Ora bingung kenapa rumahnya dipenuhi kabut asap, jadi ia bertanya dan mencari tahu.</p>
+              <p class="char__moral">Walaupun berukuran kecil, rasa ingin tahunya membara sampai bulunya mengembang seperti gulali.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="swing swing--ruri" data-swing aria-hidden="true">
+        <picture><source type="image/avif" srcset="/img/mascot/ruri-hang-480.avif"><img src="/img/mascot/ruri-hang-480.webp" alt="" width="480" height="595" loading="lazy"></picture>
+      </div>
+      <div class="swing swing--ora" data-swing aria-hidden="true">
+        <picture><source type="image/avif" srcset="/img/mascot/ora-hang-480.avif"><img src="/img/mascot/ora-hang-480.webp" alt="" width="480" height="660" loading="lazy"></picture>
+      </div>
+    </section>
+
+    <!-- KENALI ISPA -->
+    <section class="ispa" id="ispa" data-scene="xray">
+      <div class="wrap">
+        <p class="kicker"><span class="mono">04</span><span>Kenali ISPA</span></p>
+        <h2 class="title">Infeksi Saluran Pernapasan Akut</h2>
+        <p class="lede">ISPA adalah infeksi akut pada saluran napas, dari hidung dan tenggorokan sampai paru-paru. Penyebab tersering adalah virus, sebagian karena bakteri. Penularannya lewat percikan saat batuk, bersin, atau bicara, dan lewat tangan yang menyentuh permukaan tercemar lalu menyentuh hidung atau mulut.</p>
+        <div class="ispa__grid">
+          <article class="fact glass">
+            <p class="fact__no mono">A</p>
+            <h3>Gejala yang sering muncul</h3>
+            <p>Batuk, pilek, sakit tenggorokan, demam, dan badan lemas. Pada kasus berat bisa muncul sesak napas.</p>
+          </article>
+          <article class="fact glass">
+            <p class="fact__no mono">B</p>
+            <h3>Faktor risiko</h3>
+            <p>Asap rokok, baik sebagai perokok aktif maupun pasif. Polusi udara dan asap kendaraan, debu, kabut asap kebakaran hutan dan lahan, ventilasi rumah yang buruk, serta daya tahan tubuh yang lemah. Anak kecil dan lansia lebih rentan.</p>
+          </article>
+          <article class="fact glass">
+            <p class="fact__no mono">C</p>
+            <h3>Cara mencegah</h3>
+            <ul>
+              <li>Cuci tangan pakai sabun dan air mengalir.</li>
+              <li>Tutup mulut dan hidung dengan lengan atas saat batuk atau bersin.</li>
+              <li>Pakai masker saat sakit, saat udara tercemar, atau saat kabut asap.</li>
+              <li>Jauhi asap rokok dan jaga ventilasi rumah.</li>
+              <li>Makan bergizi, cukup istirahat, dan lengkapi imunisasi.</li>
+            </ul>
+          </article>
+          <article class="fact fact--alert glass">
+            <p class="fact__no mono">!</p>
+            <h3>Kapan harus periksa</h3>
+            <p>Segera ke fasilitas kesehatan kalau napas terasa sesak atau cepat, demam tinggi tidak kunjung turun, bibir atau ujung jari tampak kebiruan, atau anak terlihat sangat lemas dan sulit minum.</p>
+          </article>
+        </div>
+        <div class="breathe-along glass" data-breathe-along>
+          <div class="breathe-along__orb" aria-hidden="true"><span></span></div>
+          <div>
+            <h3>Napas bareng, yuk</h3>
+            <p>Ikuti lingkarannya: tarik napas 4 detik, tahan 4 detik, buang 4 detik. Paru-paru 3D di layar ikut bernapas bersamamu.</p>
+            <button class="btn btn--butter" type="button" data-breathe-start>Mulai</button>
+            <p class="breathe-along__state mono" data-breathe-state aria-live="polite"></p>
+          </div>
+        </div>
+        <p class="disclaimer">Informasi ini untuk edukasi umum. Untuk diagnosis dan pengobatan, periksakan diri ke tenaga kesehatan.</p>
+      </div>
+    </section>
+
+    <!-- ACARA -->
+    <section class="event" id="acara" data-scene="event">
+      <div class="wrap">
+        <p class="kicker"><span class="mono">05</span><span>Acara</span></p>
+        <h2 class="title">Dua hari, dua cara belajar</h2>
+        <div class="countdown glass" data-countdown="2027-01-09T00:00:00+07:00" aria-live="off">
+          <p class="mono">Menuju Day 1</p>
+          <div class="countdown__cells">
+            <span><b data-cd="d">00</b>hari</span><span><b data-cd="h">00</b>jam</span><span><b data-cd="m">00</b>menit</span><span><b data-cd="s">00</b>detik</span>
+          </div>
+        </div>
+        <div class="days">
+          <article class="day glass">
+            <p class="day__tag mono">Day 1</p>
+            <h3>Sabtu, 9 Januari 2027</h3>
+            <p class="day__place">Ballroom Bank Mandiri, Palembang</p>
+            <p>Talkshow tentang ISPA bersama tenaga kesehatan, fun activity, games, dan pemeriksaan kesehatan. Hari ini untuk remaja dan anak muda, terutama pelajar SMA.</p>
+            <ul class="tags"><li>Talkshow</li><li>Games</li><li>Fun activity</li><li>Cek kesehatan</li></ul>
+          </article>
+          <article class="day glass">
+            <p class="day__tag mono">Day 2</p>
+            <h3>Minggu, 10 Januari 2027</h3>
+            <p class="day__place">Monpera dan Car Free Day Jl. Jenderal Sudirman, Palembang</p>
+            <p>Senam bersama, booth edukasi, pemeriksaan kesehatan, dan kampanye pencegahan ISPA untuk warga Palembang yang sedang menikmati car free day.</p>
+            <ul class="tags"><li>Senam bersama</li><li>Booth edukasi</li><li>Cek kesehatan</li><li>Kampanye</li></ul>
+            <a class="link-arrow" href="https://www.google.com/maps/search/?api=1&amp;query=Monumen+Perjuangan+Rakyat+Palembang" target="_blank" rel="noopener">Buka Monpera di peta</a>
+          </article>
+        </div>
+        <p class="event__note">Jadwal jam dan info pendaftaran diumumkan di Instagram <a href="https://www.instagram.com/poa.breathe/" target="_blank" rel="noopener">@poa.breathe</a>.</p>
+      </div>
+    </section>
+
+    <!-- MERCH -->
+    <section class="shop" id="merch" data-scene="merch">
+      <div class="wrap">
+        <p class="kicker"><span class="mono">06</span><span>Merch</span></p>
+        <div class="shop__head">
+          <h2 class="title">Merch resmi BREATHE</h2>
+          <p class="lede">Pin, gantungan kunci, stiker, dan totebag dengan logo, Ruri, dan Ora. Hasil penjualannya membantu dana kegiatan BREATHE.</p>
+        </div>
+        <p class="shop__status glass"><span class="dot" aria-hidden="true"></span><span data-shop-status>Pre-order segera dibuka</span></p>
+        <div class="products" data-products aria-live="polite"></div>
+        <p class="shop__note" data-shop-note></p>
+      </div>
+    </section>
+
+    <!-- FEED -->
+    <section class="feed" id="feed" data-scene="feed">
+      <div class="wrap">
+        <p class="kicker"><span class="mono">07</span><span>Dari feed</span></p>
+        <h2 class="title">Ikuti <a href="https://www.instagram.com/poa.breathe/" target="_blank" rel="noopener">@poa.breathe</a></h2>
+      </div>
+      <div class="ring" data-ring aria-label="Postingan Instagram BREATHE"></div>
+      <p class="ring__hint mono" aria-hidden="true">Geser untuk memutar</p>
+    </section>
+
+    <!-- PERJALANAN -->
+    <section class="journey" id="jejak" data-scene="journey">
+      <div class="wrap">
+        <p class="kicker"><span class="mono">08</span><span>Perjalanan</span></p>
+        <h2 class="title">Dari coming soon sampai encore</h2>
+        <ol class="timeline" data-timeline>
+          <li data-date="2026-11-21"><time datetime="2026-11-21">21 Nov 2026</time><p>Coming soon di Instagram</p></li>
+          <li data-date="2026-11-25"><time datetime="2026-11-25">25 Nov 2026</time><p>Logo dan maskot diperkenalkan</p></li>
+          <li data-date="2026-12-09"><time datetime="2026-12-09">9 Des 2026</time><p>About us</p></li>
+          <li data-date="2026-12-11"><time datetime="2026-12-11">11 Des 2026</time><p>Video trailer</p></li>
+          <li data-date="2027-01-09"><time datetime="2027-01-09">9 Jan 2027</time><p>Day 1 di Ballroom Bank Mandiri</p></li>
+          <li data-date="2027-01-10"><time datetime="2027-01-10">10 Jan 2027</time><p>Day 2 di Monpera dan CFD</p></li>
+          <li data-date="2027-01-18"><time datetime="2027-01-18">18 Jan 2027</time><p>Recap Day 1 dan Day 2</p></li>
+          <li data-date="2027-01-20"><time datetime="2027-01-20">20 Jan 2027</time><p>It's a wrap dan video encore</p></li>
+          <li data-date="2027-01-21"><time datetime="2027-01-21">21 Jan 2027</time><p>Terima kasih untuk para sponsor</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- PANITIA -->
+    <section class="team" id="panitia" data-scene="team">
+      <div class="wrap">
+        <p class="kicker"><span class="mono">09</span><span>Panitia</span></p>
+        <h2 class="title">Di balik BREATHE</h2>
+        <p class="lede">BREATHE disusun oleh mahasiswa Pendidikan Dokter FK Unsri angkatan 2026, dibimbing kakak tingkat dari BEM KM FK Unsri.</p>
+        <div class="team__grid" data-team></div>
+        <a class="btn btn--glass glass" href="/panitia/">Ruang panitia &#8599;</a>
+      </div>
+    </section>
+
+    <!-- MITRA -->
+    <section class="partner" id="mitra" data-scene="partner">
+      <div class="wrap partner__inner glass">
+        <div>
+          <p class="kicker"><span class="mono">10</span><span>Mitra dan sponsor</span></p>
+          <h2 class="title">Mau ikut menjaga napas Palembang?</h2>
+          <p>Kami membuka kerja sama dengan sponsor, mitra, dan media partner. Proposal kami kirim lewat email.</p>
+        </div>
+        <a class="btn btn--butter" href="mailto:pointofaction2026@gmail.com?subject=Kerja%20sama%20BREATHE%202026">pointofaction2026@gmail.com</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" data-scene="footer">
+    <div class="marquee" aria-hidden="true"><div class="marquee__track"><span>Be Aware, Breathe with Care!</span><span>Be Aware, Breathe with Care!</span><span>Be Aware, Breathe with Care!</span><span>Be Aware, Breathe with Care!</span></div></div>
+    <div class="wrap footer__inner">
+      <div class="footer__brand">
+        <img src="/brand/logo-secondary.svg" alt="Logo BREATHE" width="120" height="101" loading="lazy">
+        <p class="footer__tag">Be Aware, Breathe with Care!</p>
+      </div>
+      <div class="footer__cols">
+        <div>
+          <h2 class="mono">Ikuti</h2>
+          <ul>
+            <li><a href="https://www.instagram.com/poa.breathe/" target="_blank" rel="noopener">Instagram @poa.breathe</a></li>
+            <li><a href="https://www.tiktok.com/@poa.breathe" target="_blank" rel="noopener">TikTok @poa.breathe</a></li>
+            <li><a href="mailto:pointofaction2026@gmail.com">pointofaction2026@gmail.com</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="mono">BREATHE</h2>
+          <p>Point of Action FK Unsri 2026. Program Pengembangan Sumber Daya Mahasiswa BEM KM FK Unsri, Kabinet Laskara Makna.</p>
+          <p>Proyek pertama ASTRAMEDICA.</p>
+        </div>
+      </div>
+    </div>
+    <p class="footer__legal wrap mono">&copy; 2026 Panitia PoA BREATHE FK Unsri</p>
+  </footer>
+
+  <!-- product detail -->
+  <dialog class="product glass" data-product-dialog aria-labelledby="product-title">
+    <button class="dialog-close" type="button" data-close aria-label="Tutup">&times;</button>
+    <div class="product__stage"><canvas data-viewer aria-label="Pratinjau 3D produk. Seret untuk memutar."></canvas><p class="product__drag mono" aria-hidden="true">Seret untuk memutar</p></div>
+    <div class="product__info">
+      <p class="mono" data-p-kind></p>
+      <h2 id="product-title" data-p-name></h2>
+      <p data-p-desc></p>
+      <p class="product__price" data-p-price></p>
+      <fieldset class="variants" data-p-variants><legend>Desain</legend></fieldset>
+      <div class="qty"><span>Jumlah</span><div class="stepper"><button type="button" data-qty="-1" aria-label="Kurangi">&minus;</button><output data-p-qty>1</output><button type="button" data-qty="1" aria-label="Tambah">+</button></div></div>
+      <button class="btn btn--butter btn--wide" type="button" data-add>Masukkan ke keranjang</button>
+    </div>
+  </dialog>
+
+  <!-- cart -->
+  <dialog class="cart glass" data-cart-dialog aria-labelledby="cart-title">
+    <button class="dialog-close" type="button" data-close aria-label="Tutup">&times;</button>
+    <h2 id="cart-title">Keranjang</h2>
+    <ul class="cart__items" data-cart-items></ul>
+    <p class="cart__empty" data-cart-empty>Keranjangmu masih kosong.</p>
+    <p class="cart__total" data-cart-total></p>
+    <form class="cart__form" data-cart-form>
+      <label>Nama<input name="nama" autocomplete="name" required></label>
+      <label>Nomor WhatsApp<input name="wa" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9+ \-]{9,16}"></label>
+      <label>Asal (angkatan, sekolah, atau instansi)<input name="asal"></label>
+      <label>Pengambilan<select name="ambil" data-pickup></select></label>
+      <label>Catatan<textarea name="catatan" rows="2"></textarea></label>
+      <button class="btn btn--butter btn--wide" type="submit">Kirim pesanan</button>
+      <p class="cart__how" data-cart-how></p>
+    </form>
+  </dialog>
+
+  <div class="toast glass" role="status" data-toast hidden></div>
+  <div class="cursor" aria-hidden="true"><i></i></div>
+</body>
+</html>

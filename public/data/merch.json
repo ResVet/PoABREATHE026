@@ -1,0 +1,56 @@
+{
+  "statusLabel": "Pre-order segera dibuka",
+  "note": "Foto produk masih mockup dari logo dan maskot resmi. Desain final dan harga diumumkan di Instagram @poa.breathe.",
+  "order": {
+    "whatsapp": "",
+    "instagram": "poa.breathe",
+    "email": "pointofaction2026@gmail.com"
+  },
+  "pickup": [
+    "Ambil langsung (lokasi dikabari panitia)",
+    "Ambil saat Day 1, Sabtu 9 Januari 2027",
+    "Ambil saat Day 2, Minggu 10 Januari 2027"
+  ],
+  "items": [
+    {
+      "id": "pin",
+      "name": "Pin BREATHE",
+      "kind": "Pin peniti",
+      "desc": "Pin bulat berlapis glossy dengan peniti di belakang. Pilih desain logo, Ruri, atau Ora.",
+      "price": null,
+      "model": "Pin",
+      "variants": [
+        { "id": "logo", "label": "Logo", "image": "pin-logo", "texture": "/textures/pin-logo.webp", "edge": "#1A2D54" },
+        { "id": "ruri", "label": "Ruri", "image": "pin-ruri", "texture": "/textures/pin-ruri.webp", "edge": "#FFEEB5" },
+        { "id": "ora", "label": "Ora", "image": "pin-ora", "texture": "/textures/pin-ora.webp", "edge": "#DD083D" }
+      ]
+    },
+    {
+      "id": "keychain",
+      "name": "Gantungan kunci Ora",
+      "kind": "Akrilik bening",
+      "desc": "Ora bergelantungan di akrilik bening, lengkap dengan ring besi untuk kunci atau tas.",
+      "price": null,
+      "model": "Keychain",
+      "variants": [{ "id": "ora", "label": "Ora", "image": "keychain" }]
+    },
+    {
+      "id": "sticker",
+      "name": "Stiker logo",
+      "kind": "Stiker die-cut",
+      "desc": "Stiker yang dipotong mengikuti bentuk logo, dengan bingkai putih. Cocok untuk laptop dan botol minum.",
+      "price": null,
+      "model": "Sticker",
+      "variants": [{ "id": "logo", "label": "Logo", "image": "sticker" }]
+    },
+    {
+      "id": "tote",
+      "name": "Totebag BREATHE",
+      "kind": "Kanvas",
+      "desc": "Totebag kanvas krem bertali navy. Sablonnya logo BREATHE bersama Ruri dan Ora.",
+      "price": null,
+      "model": "Tote",
+      "variants": [{ "id": "cream", "label": "Krem", "image": "tote" }]
+    }
+  ]
+}

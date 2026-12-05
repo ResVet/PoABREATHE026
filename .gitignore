@@ -1,2 +1,11 @@
-node_modules
+node_modules/
+dist/
+blender/out/
+blender/data/mesh/
+blender/*.blend1
+design/trace/
 .DS_Store
+*.log
+.env
+.env.*
+__pycache__/

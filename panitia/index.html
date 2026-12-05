@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ruang panitia · BREATHE 2026</title>
+  <meta name="description" content="Ruang panitia PoA BREATHE 2026: cek penempatan, susunan panitia, dan tautan kerja.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#1A2D54">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script type="module" src="/src/panitia.js"></script>
+</head>
+<body class="panitia">
+  <a class="skip" href="#isi">Langsung ke isi</a>
+  <div class="sky" aria-hidden="true"><div class="sky__rays"></div><div class="sky__grid"></div></div>
+  <header class="nav">
+    <a class="nav__brand" href="/" aria-label="Kembali ke halaman utama BREATHE">
+      <img src="/brand/logo-secondary.svg" alt="" width="44" height="37">
+      <span class="nav__word">BREATHE</span>
+      <span class="nav__meta">Ruang panitia</span>
+    </a>
+    <nav class="nav__links" aria-label="Bagian ruang panitia">
+      <a href="#cek">Cek penempatan</a>
+      <a href="#susunan">Susunan</a>
+      <a href="#ruang-kerja">Ruang kerja</a>
+    </nav>
+  </header>
+
+  <main id="isi" class="wrap pn">
+    <section class="pn__hero" id="cek">
+      <p class="kicker"><span>Panitia PoA BREATHE 2026</span><span data-stage></span></p>
+      <h1 class="title">Cek penempatanmu</h1>
+      <p class="lede">Ketik namamu. Ejaan tidak harus persis, cukup dua kata dari nama lengkap.</p>
+      <form class="pn__search glass" data-search role="search">
+        <label class="sr-only" for="q">Nama lengkap</label>
+        <input id="q" name="q" autocomplete="name" placeholder="Contoh: Raffa Gamadan" required minlength="3">
+        <button class="btn btn--butter" type="submit">Cek</button>
+      </form>
+      <div class="pn__result" data-result aria-live="polite"></div>
+      <p class="pn__lock glass" data-lock hidden></p>
+    </section>
+
+    <section id="susunan" class="pn__block">
+      <p class="kicker"><span class="mono">01</span><span>Susunan panitia</span></p>
+      <h2 class="title">Susunan panitia</h2>
+      <div class="pn__grid" data-structure></div>
+    </section>
+
+    <section id="ruang-kerja" class="pn__block">
+      <p class="kicker"><span class="mono">02</span><span>Ruang kerja</span></p>
+      <h2 class="title">Ruang kerja</h2>
+      <div class="pn__links" data-links></div>
+    </section>
+  </main>
+  <footer class="wrap pn__foot mono"><a href="/">Kembali ke BREATHE</a> · <span data-contact></span></footer>
+</body>
+</html>

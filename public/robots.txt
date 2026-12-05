@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /panitia/
+
+Sitemap: https://poabreathe2026.netlify.app/sitemap.xml
