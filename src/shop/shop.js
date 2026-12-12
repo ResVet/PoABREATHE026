@@ -64,12 +64,24 @@ export async function setupShop() {
     $('.card__price', card).textContent = priceText(item.price);
     $('.card__btn', card).addEventListener('click', () => openProduct(item));
     grid.append(card);
+    // cards lean toward the pointer, with a soft glare where the light would catch
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = `perspective(900px) rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 9).toFixed(2)}deg) translateY(-4px)`;
+        card.style.setProperty('--gx', `${(x + 0.5) * 100}%`);
+        card.style.setProperty('--gy', `${(y + 0.5) * 100}%`);
+      });
+      card.addEventListener('pointerleave', () => (card.style.transform = ''));
+    }
   }
 
   // product dialog
   let viewer = null;
   const getViewer = async () => {
-    if (!viewer) viewer = (await import('./viewer.js')).createViewer($('[data-viewer]'));
+    if (!viewer) viewer = (await import('./viewer.js')).createViewer($('[data-viewer]'), { onHint: (t) => ($('[data-hint]').textContent = t) });
     return viewer;
   };
   let current;
@@ -101,7 +113,23 @@ export async function setupShop() {
     dlg.showModal();
     const v = await getViewer();
     v.start();
-    v.show(item.model, variant);
+    await v.show(item.model, variant);
+    // ways to handle this product, with a one-line hint for each
+    const box = $('[data-modes]');
+    box.innerHTML = '';
+    const modes = v.modes(item.model);
+    modes.forEach((m, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = m.label;
+      if (!m.action) b.setAttribute('aria-pressed', String(i === 0));
+      b.addEventListener('click', () => {
+        v.setMode(m.id);
+        if (!m.action) box.querySelectorAll('[aria-pressed]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      });
+      box.append(b);
+    });
+    $('[data-hint]').textContent = modes[0]?.hint || 'Seret untuk memutar';
   }
   $$('[data-qty]', dlg).forEach((b) =>
     b.addEventListener('click', () => {

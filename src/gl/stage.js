@@ -1,5 +1,7 @@
 // WebGL stage: the Blender-made lungs, the floating decor kit, haze, x-ray and line art.
-// The page scroll picks a scene; every frame the stage eases toward that scene's state.
+// Each scene places the lungs in a rectangle of the screen (one set for landscape, one for portrait),
+// so the framing holds on a phone, a tablet and a wide laptop alike. The stage eases toward the scene
+// under the reading line every frame, and skips rendering when nothing 3D is on screen.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -10,41 +12,45 @@ import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import logoLines from '../data/logo-lines.json';
 import { breath } from '../core/breath.js';
 
-const C = {
-  lung: '#DA3248',
-  butter: '#FFEEB5',
-  cream: '#FFF7DC',
-  navy: '#1A2D54',
-  navyLogo: '#26385B',
-  creamLogo: '#FEFFF4',
-};
+const C = { lung: '#DA3248', butter: '#FFEEB5', cream: '#FFF7DC', navy: '#1A2D54', navyLogo: '#26385B', creamLogo: '#FEFFF4' };
 
-const BASE = { x: 0, y: 0.74, z: 0, s: 0.8, rx: 0, ry: 0, explode: 0, bloom: 1, xray: 0, line: 0, haze: 0, decor: 1 };
-const SCENES = {
-  hero: { ...BASE },
-  about: { ...BASE, x: 2.75, y: -0.3, s: 0.74, ry: -0.18, line: 1, decor: 0.3 },
-  philo: { ...BASE, y: -0.12, s: 0.8 },
-  haze: { ...BASE, y: 0.3, s: 0.78 },
-  xray: { ...BASE, x: 2.5, y: -0.35, s: 0.9, ry: -0.5, xray: 1, decor: 0.45 },
-  event: { ...BASE, x: 2.75, y: 0.9, s: 0.52, ry: 0.35, decor: 0.75 },
-  merch: { ...BASE, y: 4.6, s: 0.6, decor: 0.55 },
-  feed: { ...BASE, y: 4.6, s: 0.6, decor: 0.25 },
-  journey: { ...BASE, x: -2.7, y: 0.45, s: 0.5, ry: 0.5, decor: 0.4 },
-  team: { ...BASE, y: 4.6, s: 0.5, decor: 0.4 },
-  partner: { ...BASE, y: 4.6, s: 0.5, decor: 0.6 },
-  footer: { ...BASE, y: 4.6, s: 0.6, decor: 0.9 },
+// cx, cy: centre of the lungs as a fraction of the viewport; h, w: the most of the viewport height or width
+// they may take; vis 0 tucks them away (they shrink and rise, like a breath let go)
+const BASE = { cx: 0.5, cy: 0.37, h: 0.56, w: 0.42, vis: 1, rx: 0, ry: 0, explode: 0, bloom: 1, xray: 0, dim: 0, line: 0, haze: 0, decor: 1 };
+const LAND = {
+  hero: {},
+  about: { cx: 0.77, cy: 0.56, h: 0.62, w: 0.36, ry: -0.18, line: 1, decor: 0.3 },
+  philo: { cy: 0.56, h: 0.58, w: 0.5 },
+  haze: { cy: 0.47, h: 0.52, w: 0.45 },
+  xray: { cx: 0.76, cy: 0.57, h: 0.74, w: 0.4, ry: -0.5, xray: 1, decor: 0.45 },
+  event: { cx: 0.84, cy: 0.25, h: 0.3, w: 0.2, ry: 0.35, decor: 0.75 },
+  merch: { vis: 0, decor: 0.5 },
+  feed: { vis: 0, decor: 0.25 },
+  journey: { cx: 0.13, cy: 0.55, h: 0.3, w: 0.18, ry: 0.5, decor: 0.4 },
+  team: { vis: 0, decor: 0.4 },
+  partner: { vis: 0, decor: 0.6 },
+  footer: { vis: 0, decor: 0.85 },
 };
-// phones: one column of text, so the lungs move to free space or step out of the way
-const MOBILE = {
-  hero: { x: 0, y: 1.25, s: 0.62 },
-  about: { y: 4.6, line: 0 },
-  philo: { x: 0, y: -0.25, s: 0.55 },
-  haze: { x: 0, y: 0.9, s: 0.55 },
-  xray: { x: 0.85, y: 1.85, s: 0.38, ry: -0.4 },
-  event: { y: 4.6 },
-  journey: { y: 4.6 },
+const PORT = {
+  hero: { cy: 0.27, h: 0.34, w: 0.86 },
+  about: { vis: 0, decor: 0.25 },
+  philo: { cy: 0.45, h: 0.34, w: 0.88 },
+  haze: { cy: 0.42, h: 0.36, w: 0.9 },
+  xray: { cy: 0.5, h: 0.5, w: 0.96, xray: 1, dim: 0.5, decor: 0.2 },
+  event: { vis: 0, decor: 0.5 },
+  merch: { vis: 0, decor: 0.3 },
+  feed: { vis: 0, decor: 0.15 },
+  journey: { vis: 0, decor: 0.3 },
+  team: { vis: 0, decor: 0.25 },
+  partner: { vis: 0, decor: 0.35 },
+  footer: { vis: 0, decor: 0.5 },
 };
 const KEYS = Object.keys(BASE);
+const TIER = {
+  high: { dprMax: 1.75, dprMin: 1, decor: 22, octaves: 5, sheen: true, aa: true },
+  mid: { dprMax: 1.5, dprMin: 0.85, decor: 12, octaves: 4, sheen: false, aa: true },
+  low: { dprMax: 1.15, dprMin: 0.7, decor: 8, octaves: 3, sheen: false, aa: false },
+};
 
 const smooth = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -52,14 +58,16 @@ const smooth = (a, b, x) => {
 };
 const lerp = (a, b, t) => a + (b - a) * t;
 const damp = (a, b, lambda, dt) => lerp(a, b, 1 - Math.exp(-lambda * dt));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-export function createStage({ canvas, reduced = false, onProgress = () => {} }) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+export function createStage({ canvas, reduced = false, tier = 'high', onProgress = () => {} }) {
+  const Q = TIER[tier] || TIER.high;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: Q.aa, alpha: true, powerPreference: 'high-performance' });
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.05;
-  let dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+  let dpr = Math.min(window.devicePixelRatio || 1, Q.dprMax);
   renderer.setPixelRatio(dpr);
 
   const scene = new THREE.Scene();
@@ -68,45 +76,51 @@ export function createStage({ canvas, reduced = false, onProgress = () => {} }) 
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.85;
+  pmrem.dispose();
 
-  const hemi = new THREE.HemisphereLight(0xfff3d6, 0x1a2d54, 0.9);
   const key = new THREE.DirectionalLight(0xfff1d8, 2.1);
   key.position.set(-3, 4, 5);
   const rim = new THREE.DirectionalLight(0xffe2a0, 2.4);
   rim.position.set(2.5, 2, -4);
   const fill = new THREE.DirectionalLight(0xbfd0ff, 0.9);
   fill.position.set(4, -1, 3);
-  scene.add(hemi, key, rim, fill);
+  scene.add(new THREE.HemisphereLight(0xfff3d6, 0x1a2d54, 0.9), key, rim, fill);
 
-  const holder = new THREE.Group(); // scene transforms
+  const holder = new THREE.Group(); // scene placement
   const spinner = new THREE.Group(); // pointer tilt and drag spin
   holder.add(spinner);
   scene.add(holder);
 
-  const state = { ...SCENES.hero, solid: 1 };
+  const state = { ...BASE };
   const local = { philo: 0, haze: 0 };
-  const info = { ispu: 42, light: 0, scene: 'hero', air: 'good' };
-  const pointer = { x: 0, y: 0, nx: 0, ny: 0, inside: false };
-  const drag = { on: false, x0: 0, last: 0, vel: 0, spin: 0, moved: 0 };
+  const info = { ispu: 42, light: 0, scene: 'hero', air: 'good', hudAway: false };
+  const pointer = { nx: 0, ny: 0 };
+  const drag = { on: false, last: 0, vel: 0, spin: 0, moved: 0 };
+  const size = { w: 3.2, h: 3.1 }; // model size at scale 1, measured on load
   let variant = 'secondary';
-  let introT = 0;
+  let introT = reduced ? 1 : 0;
   let introStart = 0;
   let replayBloom = 0;
   let beat = 0;
   let time = 0;
-  let mobile = false;
+  let portrait = false;
   let ready = false;
+  let clearedEmpty = false;
 
   // ---------------------------------------------------------------- materials
+  const phys = (o) => new THREE.MeshPhysicalMaterial(o);
+  const std = (o) => new THREE.MeshStandardMaterial(o);
+  const rich = tier !== 'low';
   const mats = {
-    lung: new THREE.MeshPhysicalMaterial({ color: C.lung, roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.16, sheen: 0.25, sheenColor: new THREE.Color('#ff9db0'), sheenRoughness: 0.5, transparent: true }),
-    butter: new THREE.MeshPhysicalMaterial({ color: C.butter, roughness: 0.34, clearcoat: 0.35, transparent: true }),
-    pulse: new THREE.MeshPhysicalMaterial({ color: C.butter, roughness: 0.34, clearcoat: 0.35, transparent: true }),
-    cream: new THREE.MeshPhysicalMaterial({ color: C.cream, roughness: 0.5, sheen: 0.3, sheenColor: new THREE.Color('#ffffff'), transparent: true }),
-    navy: new THREE.MeshPhysicalMaterial({ color: C.navy, roughness: 0.3, clearcoat: 0.4, transparent: true }),
-    core: new THREE.MeshPhysicalMaterial({ color: C.navy, roughness: 0.3, clearcoat: 0.4, transparent: true }),
+    lung: phys({ color: C.lung, roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.16, ...(Q.sheen ? { sheen: 0.25, sheenColor: new THREE.Color('#ff9db0'), sheenRoughness: 0.5 } : {}) }),
+    butter: rich ? phys({ color: C.butter, roughness: 0.34, clearcoat: 0.35 }) : std({ color: C.butter, roughness: 0.34 }),
+    pulse: rich ? phys({ color: C.butter, roughness: 0.34, clearcoat: 0.35 }) : std({ color: C.butter, roughness: 0.34 }),
+    cream: std({ color: C.cream, roughness: 0.5 }),
+    navy: rich ? phys({ color: C.navy, roughness: 0.3, clearcoat: 0.4 }) : std({ color: C.navy, roughness: 0.3 }),
+    core: rich ? phys({ color: C.navy, roughness: 0.3, clearcoat: 0.4 }) : std({ color: C.navy, roughness: 0.3 }),
     glow: new THREE.MeshBasicMaterial({ color: '#ffe38a', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }),
   };
+  const fadeMats = [mats.lung, mats.butter, mats.pulse, mats.cream, mats.navy, mats.core];
   const xrayUniforms = { uXray: { value: 0 }, uXrayColor: { value: new THREE.Color('#ffeeb5') } };
   mats.lung.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, xrayUniforms);
@@ -141,23 +155,21 @@ export function createStage({ canvas, reduced = false, onProgress = () => {} }) 
   let mixer;
   let actAssemble;
   let actBloom;
-  const morphMeshes = [];
-  const pickables = { flower: [], chest: [] };
-  const recolor = { accent: [], core: [] };
-  const fadeMats = new Set();
   let airways;
-
+  const morphMeshes = [];
+  const pickables = { flower: [], chest: [], all: [] };
   const lineGroup = new THREE.Group();
   const lineMats = [];
   const decor = [];
-  const decorGroup = new THREE.Group();
-  scene.add(decorGroup);
+  const decorMeshes = [];
 
   function setupLungs(gltf) {
     lungs = gltf.scene.getObjectByName('Lungs') || gltf.scene;
-    // centre the model on its bounding box
     const box = new THREE.Box3().setFromObject(lungs);
     const centre = box.getCenter(new THREE.Vector3());
+    const dims = box.getSize(new THREE.Vector3());
+    size.w = dims.x;
+    size.h = dims.y;
     lungs.position.sub(centre);
     spinner.add(lungs);
     lineGroup.position.copy(lungs.position);
@@ -176,7 +188,6 @@ export function createStage({ canvas, reduced = false, onProgress = () => {} }) 
     lungs.traverse((o) => {
       if (!o.isMesh) return;
       const n = roleOf(o);
-      o.userData.role = n;
       if (n.startsWith('Lobe')) o.material = mats.lung;
       else if (n === 'Pulse') {
         o.material = mats.pulse;
@@ -185,18 +196,17 @@ export function createStage({ canvas, reduced = false, onProgress = () => {} }) 
       else if (n.startsWith('Petal')) o.material = mats.cream;
       else if (n.startsWith('Dot')) o.material = mats.navy;
       else if (n === 'ChestCore') o.material = mats.core;
-      else if (n === 'Airways') o.material = mats.glow;
+      else if (n === 'Airways') {
+        o.material = mats.glow;
+        o.renderOrder = 2;
+        o.visible = false;
+        airways = o;
+      }
       if (o.morphTargetInfluences) morphMeshes.push(o);
       if (n.startsWith('Petal') || n.startsWith('Dot')) pickables.flower.push(o);
       if (n.startsWith('Chest')) pickables.chest.push(o);
-      if (n === 'Airways') {
-        airways = o;
-        o.renderOrder = 2;
-      }
+      if (n && n !== 'Airways') pickables.all.push(o);
     });
-    Object.values(mats).forEach((m) => m !== mats.glow && fadeMats.add(m));
-    recolor.accent.push(mats.butter, mats.pulse);
-    recolor.core.push(mats.core);
 
     // arc length along the pulse line for the heartbeat glow
     if (pulse) {
@@ -215,16 +225,15 @@ export function createStage({ canvas, reduced = false, onProgress = () => {} }) 
         let bt = 0;
         for (let k = 1; k < pts.length; k++) {
           const a = pts[k - 1];
-          const b = pts[k];
-          const abx = b.x - a.x;
-          const aby = b.y - a.y;
-          const t = Math.max(0, Math.min(1, ((v.x - a.x) * abx + (v.y - a.y) * aby) / (abx * abx + aby * aby || 1)));
+          const abx = pts[k].x - a.x;
+          const aby = pts[k].y - a.y;
+          const t = clamp(((v.x - a.x) * abx + (v.y - a.y) * aby) / (abx * abx + aby * aby || 1), 0, 1);
           const dx = a.x + abx * t - v.x;
           const dy = a.y + aby * t - v.y;
           const d = dx * dx + dy * dy;
           if (d < best) {
             best = d;
-            bt = (cum[k - 1] + Math.sqrt(abx * abx + aby * aby) * t) / total;
+            bt = (cum[k - 1] + Math.hypot(abx, aby) * t) / total;
           }
         }
         aT[i] = bt;
@@ -234,24 +243,19 @@ export function createStage({ canvas, reduced = false, onProgress = () => {} }) 
 
     mixer = new THREE.AnimationMixer(lungs);
     const clip = (name) => gltf.animations.find((a) => a.name === name);
-    if (clip('Assemble')) {
-      actAssemble = mixer.clipAction(clip('Assemble'));
-      actAssemble.setLoop(THREE.LoopOnce, 1);
-      actAssemble.clampWhenFinished = true;
-      actAssemble.play();
-      actAssemble.paused = true;
-    }
-    if (clip('Bloom')) {
-      actBloom = mixer.clipAction(clip('Bloom'));
-      actBloom.setLoop(THREE.LoopOnce, 1);
-      actBloom.clampWhenFinished = true;
-      actBloom.play();
-      actBloom.paused = true;
-    }
+    const scrub = (c) => {
+      const a = mixer.clipAction(c);
+      a.setLoop(THREE.LoopOnce, 1);
+      a.clampWhenFinished = true;
+      a.play();
+      a.paused = true;
+      return a;
+    };
+    if (clip('Assemble')) actAssemble = scrub(clip('Assemble'));
+    if (clip('Bloom')) actBloom = scrub(clip('Bloom'));
   }
 
   function setupLines() {
-    // the logo as a line drawing, floating just in front of the lungs' middle plane
     const make = (name, color) => {
       const pts = logoLines[name];
       const geo = new LineGeometry();
@@ -267,33 +271,54 @@ export function createStage({ canvas, reduced = false, onProgress = () => {} }) 
     };
     ['lobeL', 'lobeR', 'trachea', 'chest', 'flowerA', 'flowerB', 'dotA', 'dotB'].forEach((n) => make(n, C.navy));
     make('pulse', C.lung);
+    lineGroup.visible = false;
   }
 
+  // decor: one InstancedMesh per sticker part, so the floating stickers cost a handful of draw calls
   function setupDecor(gltf) {
-    const kinds = ['Star', 'Flower', 'Plus', 'Cloud', 'Asterisk', 'Sparkle', 'Pill'];
-    const bases = kinds.map((k) => gltf.scene.getObjectByName(k)).filter(Boolean);
+    gltf.scene.updateMatrixWorld(true);
+    const names = ['Star', 'Flower', 'Plus', 'Cloud', 'Asterisk', 'Sparkle', 'Pill'];
     const rnd = mulberry(20261205);
-    const count = window.innerWidth < 900 ? 12 : 22;
-    for (let i = 0; i < count; i++) {
-      const src = bases[i % bases.length];
-      const m = src.clone();
-      const angle = (i / count) * Math.PI * 2 + rnd() * 0.4;
-      const radius = 3.1 + rnd() * 2.6;
-      const base = new THREE.Vector3(Math.cos(angle) * radius * 1.35, Math.sin(angle) * radius * 0.72, -1.2 - rnd() * 3.2);
-      const scale = (src.name === 'Cloud' ? 0.95 : 0.6) * (0.75 + rnd() * 0.55);
-      m.traverse((o) => {
-        if (o.isMesh) o.material = o.material.clone();
+    const count = Q.decor;
+    const perKind = names.map((_, k) => Math.floor(count / names.length) + (k < count % names.length ? 1 : 0));
+    names.forEach((name, k) => {
+      const node = gltf.scene.getObjectByName(name);
+      if (!node || !perKind[k]) return;
+      const parts = [];
+      node.traverse((o) => o.isMesh && parts.push(o));
+      const meshes = parts.map((p) => {
+        const im = new THREE.InstancedMesh(p.geometry, p.material, perKind[k]);
+        im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        im.frustumCulled = false;
+        im.userData.local = p.matrixWorld.clone();
+        scene.add(im);
+        decorMeshes.push(im);
+        return im;
       });
-      decorGroup.add(m);
-      decor.push({ m, base, scale, phase: rnd() * 6.28, spin: new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).multiplyScalar(0.6), push: new THREE.Vector3() });
-    }
+      for (let i = 0; i < perKind[k]; i++) {
+        const idx = decor.length;
+        const angle = (idx / count) * Math.PI * 2 + rnd() * 0.4;
+        const radius = 3.1 + rnd() * 2.6;
+        decor.push({
+          meshes,
+          slot: i,
+          base: new THREE.Vector3(Math.cos(angle) * radius * 1.35, Math.sin(angle) * radius * 0.72, -1.2 - rnd() * 3.2),
+          scale: (name === 'Cloud' ? 0.95 : 0.6) * (0.75 + rnd() * 0.55),
+          phase: rnd() * 6.28,
+          rot: new THREE.Euler(rnd() * 6, rnd() * 6, rnd() * 6),
+          spin: new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).multiplyScalar(0.6),
+          push: new THREE.Vector3(),
+        });
+      }
+    });
   }
 
-  // ---------------------------------------------------------------- haze and particles
+  // ---------------------------------------------------------------- haze and air
   const hazeMat = new THREE.ShaderMaterial({
     transparent: true,
     depthTest: false,
     depthWrite: false,
+    defines: { OCTAVES: Q.octaves },
     uniforms: { uTime: { value: 0 }, uHaze: { value: 0 }, uAspect: { value: 1 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: `
@@ -301,23 +326,23 @@ export function createStage({ canvas, reduced = false, onProgress = () => {} }) 
       float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.0-2.0*f);
         return mix(mix(hash(i), hash(i+vec2(1,0)), u.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), u.x), u.y); }
-      float fbm(vec2 p){ float v = 0.0, a = 0.5; for(int i=0;i<5;i++){ v += a*noise(p); p *= 2.03; a *= 0.5; } return v; }
+      float fbm(vec2 p){ float v = 0.0, a = 0.5; for(int i=0;i<OCTAVES;i++){ v += a*noise(p); p *= 2.03; a *= 0.5; } return v; }
       void main(){
         vec2 p = vec2(vUv.x * uAspect, vUv.y) * 2.2;
         float t = uTime * 0.05;
         float n = fbm(p + vec2(t * 1.6, -t) + fbm(p * 0.8 - t) * 1.4);
         float low = smoothstep(1.05, 0.0, vUv.y);
         float a = uHaze * clamp(0.38 + n * 0.75 * (0.55 + low * 0.6), 0.0, 1.0) * 0.9;
-        vec3 smoke = mix(vec3(0.42, 0.38, 0.35), vec3(0.74, 0.68, 0.6), n);
-        gl_FragColor = vec4(smoke, a);
+        gl_FragColor = vec4(mix(vec3(0.42, 0.38, 0.35), vec3(0.74, 0.68, 0.6), n), a);
       }`,
   });
   const haze = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), hazeMat);
   haze.frustumCulled = false;
   haze.renderOrder = 10;
+  haze.visible = false;
   scene.add(haze);
 
-  const AIR = 220;
+  const AIR = tier === 'low' ? 120 : 220;
   const airPos = new Float32Array(AIR * 3);
   const airVel = new Float32Array(AIR * 3);
   const airLife = new Float32Array(AIR);
@@ -326,10 +351,10 @@ export function createStage({ canvas, reduced = false, onProgress = () => {} }) 
   const airMat = new THREE.PointsMaterial({ color: '#fff3c4', size: 0.05, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
   const air = new THREE.Points(airGeo, airMat);
   air.frustumCulled = false;
+  air.visible = false;
   spinner.add(air);
   let airMode = 'idle';
   const airTop = new THREE.Vector3(0, 1.45, 0.05);
-
   function spawnAir(i, mode) {
     const a = Math.random() * Math.PI * 2;
     if (mode === 'in') {
@@ -342,30 +367,47 @@ export function createStage({ canvas, reduced = false, onProgress = () => {} }) 
     airLife[i] = 1;
   }
 
-  // ---------------------------------------------------------------- load everything
   const readyPromise = Promise.all([
     loader.loadAsync('/models/lungs.glb').then(setupLungs),
     loader.loadAsync('/models/decor.glb').then(setupDecor),
   ]).then(() => {
     setupLines();
     resize();
+    // compile the programs up front so the first scroll into x-ray or line art does not hitch
+    renderer.compile(scene, camera);
     ready = true;
-    introT = reduced ? 1 : 0;
     introStart = performance.now();
     canvas.classList.add('is-ready');
   });
 
-  // ---------------------------------------------------------------- scene blending
+  // ---------------------------------------------------------------- scenes
+  function sceneTarget(name, scrollY, s, vh) {
+    const t = { ...BASE, ...((portrait ? PORT : LAND)[name] || {}) };
+    const p = clamp((scrollY - s.top) / Math.max(1, s.height - vh), 0, 1);
+    if (name === 'philo') {
+      local.philo = p;
+      t.explode = 0.9 * smooth(0.04, 0.22, p) * (1 - smooth(0.88, 1, p));
+      // turn toward the part each note talks about
+      t.ry = lerp(0, 0.55, smooth(0.36, 0.5, p)) - lerp(0, 1.15, smooth(0.6, 0.74, p));
+      if (!portrait) t.cx += lerp(0, -0.07, smooth(0.36, 0.5, p)) + lerp(0, 0.03, smooth(0.6, 0.74, p));
+    }
+    if (name === 'haze') {
+      local.haze = p;
+      t.haze = smooth(0.02, 0.3, p) * (1 - smooth(0.62, 0.86, p));
+      t.bloom = 1 - t.haze * 0.92;
+    }
+    return t;
+  }
+
   function targetFor(scenes, scrollY, vh) {
     const mid = scrollY + vh * 0.55;
     let i = 0;
     for (let k = 0; k < scenes.length; k++) if (scenes[k].top <= mid) i = k;
     const a = scenes[i];
     const b = scenes[i + 1];
-    let t = 0;
-    if (b) t = smooth(b.top - vh * 0.55, b.top + vh * 0.05, mid);
-    const sa = sceneState(a, scrollY, vh);
-    const sb = b ? sceneState(b, scrollY, vh) : sa;
+    const t = b ? smooth(b.top - vh * 0.55, b.top + vh * 0.05, mid) : 0;
+    const sa = sceneTarget(a.name, scrollY, a, vh);
+    const sb = b ? sceneTarget(b.name, scrollY, b, vh) : sa;
     const out = {};
     for (const k of KEYS) out[k] = lerp(sa[k], sb[k], t);
     out.light = lerp(a.name === 'about' ? 1 : 0, b && b.name === 'about' ? 1 : 0, t);
@@ -373,35 +415,15 @@ export function createStage({ canvas, reduced = false, onProgress = () => {} }) 
     return out;
   }
 
-  function sceneState(s, scrollY, vh) {
-    const base = { ...(SCENES[s.name] || BASE) };
-    const p = Math.min(1, Math.max(0, (scrollY - s.top) / Math.max(1, s.height - vh)));
-    if (s.name === 'philo') {
-      local.philo = p;
-      const ex = smooth(0.04, 0.22, p) * (1 - smooth(0.88, 1, p));
-      base.explode = ex * 0.9;
-      // turn towards the part each note talks about
-      base.ry = lerp(0, 0.55, smooth(0.36, 0.5, p)) - lerp(0, 1.15, smooth(0.6, 0.74, p));
-      base.s = 0.8 + 0.06 * smooth(0.6, 0.74, p);
-      base.x = lerp(0, -0.55, smooth(0.36, 0.5, p)) + lerp(0, 0.2, smooth(0.6, 0.74, p));
-    }
-    if (s.name === 'haze') {
-      local.haze = p;
-      const h = smooth(0.02, 0.3, p) * (1 - smooth(0.62, 0.86, p));
-      base.haze = h;
-      base.bloom = 1 - h * 0.92;
-    }
-    if (mobile) Object.assign(base, MOBILE[s.name] || {});
-    return base;
-  }
-
   // ---------------------------------------------------------------- interaction
   const raycaster = new THREE.Raycaster();
-  function onPointerMove(e) {
-    pointer.x = e.clientX;
-    pointer.y = e.clientY;
-    pointer.nx = (e.clientX / window.innerWidth) * 2 - 1;
-    pointer.ny = -(e.clientY / window.innerHeight) * 2 + 1;
+  const ndc = new THREE.Vector2();
+  const interactive = 'a, button, input, select, textarea, label, dialog, [data-ring], .glass, summary';
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse') {
+      pointer.nx = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.ny = -(e.clientY / window.innerHeight) * 2 + 1;
+    }
     if (drag.on) {
       const dx = e.clientX - drag.last;
       drag.last = e.clientX;
@@ -409,148 +431,189 @@ export function createStage({ canvas, reduced = false, onProgress = () => {} }) 
       drag.vel = dx * 0.006;
       drag.spin += drag.vel;
     }
-  }
-  const interactive = 'a, button, input, select, textarea, label, dialog, [data-ring], .glass, summary';
-  function onPointerDown(e) {
-    if (e.button !== 0 || e.target.closest(interactive)) return;
-    if (!['hero', 'philo', 'footer', 'xray', 'about'].includes(info.scene)) return;
+  }, { passive: true });
+  window.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || e.target.closest(interactive) || state.vis < 0.5) return;
     drag.on = true;
     drag.last = e.clientX;
     drag.moved = 0;
-  }
-  function onPointerUp(e) {
+  });
+  const endDrag = (e) => {
     if (!drag.on) return;
     drag.on = false;
-    if (drag.moved < 6) pick(e.clientX, e.clientY);
-  }
+    if (drag.moved < 6 && e.type === 'pointerup') pick(e.clientX, e.clientY);
+  };
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
   function pick(cx, cy) {
-    if (!lungs) return;
-    raycaster.setFromCamera(new THREE.Vector2((cx / window.innerWidth) * 2 - 1, -(cy / window.innerHeight) * 2 + 1), camera);
+    if (!lungs || !holder.visible) return;
+    ndc.set((cx / window.innerWidth) * 2 - 1, -(cy / window.innerHeight) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
     if (raycaster.intersectObjects(pickables.flower, false).length) replayBloom = 1;
     else if (raycaster.intersectObjects(pickables.chest, false).length) heartbeat();
+    else if (raycaster.intersectObjects(pickables.all, false).length) heartbeat(0.6);
   }
-  function heartbeat() {
-    beat = 1;
+  function heartbeat(strength = 1) {
+    beat = Math.max(beat, strength);
     window.dispatchEvent(new CustomEvent('breathe:beat'));
   }
-  window.addEventListener('pointermove', onPointerMove, { passive: true });
-  window.addEventListener('pointerdown', onPointerDown);
-  window.addEventListener('pointerup', onPointerUp);
+  // phones: tilt the lungs with the device (Android and most browsers fire this without a prompt)
+  if (!reduced && window.matchMedia('(pointer: coarse)').matches) {
+    window.addEventListener('deviceorientation', (e) => {
+      if (e.gamma == null) return;
+      pointer.nx = clamp(e.gamma / 28, -1, 1);
+      pointer.ny = clamp((45 - (e.beta ?? 45)) / 28, -1, 1);
+    }, { passive: true });
+  }
 
-  // ---------------------------------------------------------------- resize and quality
-  let w = 0;
-  let h = 0;
+  // ---------------------------------------------------------------- resize and quality governor
   function resize() {
-    w = window.innerWidth;
-    h = window.innerHeight;
-    mobile = w < 900;
-    renderer.setSize(w, h, false);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    portrait = w / h < 0.92;
     camera.aspect = w / h;
-    camera.fov = mobile ? 38 : 30;
+    camera.fov = portrait ? 38 : 30;
     camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
     hazeMat.uniforms.uAspect.value = w / h;
     lineMats.forEach((m) => m.resolution.set(w * dpr, h * dpr));
   }
   window.addEventListener('resize', resize);
-  let slowFor = 0;
-  function adapt(dt) {
-    if (dt > 0.028) slowFor += dt;
-    else slowFor = Math.max(0, slowFor - dt * 0.5);
-    if (slowFor > 2.5 && dpr > 1) {
-      dpr = Math.max(1, dpr - 0.25);
+  // keep frames under about 20 ms: step the resolution down when slow, back up when there is room
+  let slow = 0;
+  let fast = 0;
+  function govern(dt) {
+    if (dt > 0.021) {
+      slow += dt;
+      fast = 0;
+    } else {
+      fast += dt;
+      slow = Math.max(0, slow - dt * 0.25);
+    }
+    const cap = Math.min(window.devicePixelRatio || 1, Q.dprMax);
+    if (slow > 1.2 && dpr > Q.dprMin) {
+      dpr = Math.max(Q.dprMin, dpr - 0.15);
       renderer.setPixelRatio(dpr);
       resize();
-      slowFor = 0;
+      slow = 0;
+    } else if (fast > 6 && dpr < cap) {
+      dpr = Math.min(cap, dpr + 0.1);
+      renderer.setPixelRatio(dpr);
+      resize();
+      fast = 0;
     }
   }
 
   // ---------------------------------------------------------------- frame
   const tmp = new THREE.Vector3();
+  const proj = new THREE.Vector3();
+  const place = new THREE.Matrix4();
+  const out4 = new THREE.Matrix4();
+  const quat = new THREE.Quaternion();
+  const scl = new THREE.Vector3();
   const accentPrimary = new THREE.Color(C.navyLogo);
   const accentSecondary = new THREE.Color(C.butter);
   const corePrimary = new THREE.Color(C.creamLogo);
   const coreSecondary = new THREE.Color(C.navy);
+  let transparentNow = false;
 
   function update(dt, { scrollY, vh, scenes, visible = true }) {
     if (!ready || !visible) return info;
     time += dt;
-    adapt(dt);
+    govern(dt);
     const target = targetFor(scenes, scrollY, vh);
     const k = reduced ? 30 : 3.2;
     for (const key of KEYS) state[key] = damp(state[key], target[key], key === 'line' || key === 'haze' ? 2.4 : k, dt);
     info.light = damp(info.light, target.light, 4, dt);
 
-    // breathing rhythm follows the air: faster and uneven in the haze
     breath.targetRR = 12 + state.haze * 9;
     breath.jitter = state.haze;
     info.ispu = Math.round(42 + state.haze * 245);
     info.air = info.ispu > 200 ? 'bad' : info.ispu > 100 ? 'mid' : 'good';
     info.hudAway = ['event', 'merch', 'feed', 'journey', 'team', 'partner', 'footer'].includes(info.scene) || (info.scene === 'haze' && local.haze > 0.8);
 
-    // intro: parts fly in (Blender "Assemble" action)
-    // wall-clock timing so slow devices still finish the intro in 2.6 s
+    const lungsOn = state.vis > 0.01;
+    const decorOn = state.decor > 0.02;
+    const holding = breath.mode === 'hold';
+    if (!(lungsOn || decorOn || state.haze > 0.005 || airMode !== 'idle' || holding)) {
+      if (!clearedEmpty) {
+        renderer.clear();
+        clearedEmpty = true;
+      }
+      return info;
+    }
+    clearedEmpty = false;
+
+    // Blender actions: "Assemble" plays once as the intro, then scroll scrubs it; "Bloom" opens the flowers
     if (introT < 1) introT = Math.min(1, (performance.now() - introStart) / 2600);
     const explode = Math.max(state.explode, 1 - introT);
-    if (actAssemble) actAssemble.time = (1 - explode) * actAssemble.getClip().duration;
     if (replayBloom > 0) replayBloom = Math.max(0, replayBloom - dt / 1.8);
     const bloom = Math.min(state.bloom, introT < 1 ? Math.max(0, introT * 1.4 - 0.4) : 1, 1 - replayBloom);
-    if (actBloom) actBloom.time = bloom * actBloom.getClip().duration;
-    if (mixer) mixer.update(0);
-
-    // inhale morph (Blender shape key) on every part that rides on the lobes
+    if (lungsOn && mixer) {
+      if (actAssemble) actAssemble.time = (1 - explode) * actAssemble.getClip().duration;
+      if (actBloom) actBloom.time = bloom * actBloom.getClip().duration;
+      mixer.update(0);
+    }
     const b = breath.v;
     for (const m of morphMeshes) m.morphTargetInfluences[0] = b;
 
-    // holder: scene placement, a little float, and the breath swelling the whole piece
-    holder.position.set(state.x, state.y + Math.sin(time * 0.7) * 0.04, state.z);
-    const sc = state.s * (1 + b * 0.025);
+    // place the lungs in their screen rectangle
+    const vH = 2 * camera.position.z * Math.tan((camera.fov * Math.PI) / 360);
+    const vW = vH * camera.aspect;
+    const fit = Math.min((state.h * vH) / size.h, (state.w * vW) / size.w);
+    const vis = smooth(0, 1, state.vis);
+    holder.visible = lungsOn;
+    holder.position.set((state.cx - 0.5) * vW, (0.5 - state.cy) * vH + (1 - vis) * vH * 0.18 + Math.sin(time * 0.7) * 0.04 * fit, 0);
+    const sc = fit * (0.35 + 0.65 * vis) * (1 + b * 0.025);
     holder.scale.set(sc, sc, sc * lerp(1, 0.04, smooth(0, 0.7, state.line)));
     holder.rotation.set(state.rx, state.ry, 0);
 
-    // pointer tilt and drag spin with a spring back
     if (!drag.on) {
       drag.spin += drag.vel;
       drag.vel *= Math.pow(0.04, dt);
       drag.spin = damp(drag.spin, 0, Math.abs(drag.vel) < 0.002 ? 1.6 : 0, dt);
     }
-    const tiltX = reduced ? 0 : -pointer.ny * 0.16;
-    const tiltY = reduced ? 0 : pointer.nx * 0.3;
-    spinner.rotation.x = damp(spinner.rotation.x, tiltX, 3, dt);
-    spinner.rotation.y = damp(spinner.rotation.y, tiltY + drag.spin, 5, dt);
+    spinner.rotation.x = damp(spinner.rotation.x, reduced ? 0 : -pointer.ny * 0.16, 3, dt);
+    spinner.rotation.y = damp(spinner.rotation.y, (reduced ? 0 : pointer.nx * 0.3) + drag.spin, 5, dt);
 
-    // solid fade for the line-art scene, x-ray for the ISPA scene
-    const solid = 1 - smooth(0.45, 0.85, state.line);
-    for (const m of fadeMats) {
-      m.opacity = solid;
-      m.depthWrite = solid > 0.98 && state.xray < 0.02;
+    // fades: transparency only while something fades, so the usual frame stays opaque and cheap
+    const solid = (1 - smooth(0.45, 0.85, state.line)) * vis;
+    const dimmed = 1 - state.dim * 0.55;
+    const needT = solid < 0.995 || state.xray > 0.002 || dimmed < 0.995;
+    if (needT !== transparentNow) {
+      transparentNow = needT;
+      fadeMats.forEach((m) => (m.transparent = needT));
     }
-    mats.lung.depthWrite = solid > 0.98 && state.xray < 0.02;
+    for (const m of fadeMats) {
+      m.opacity = solid * dimmed;
+      m.depthWrite = !needT;
+    }
     xrayUniforms.uXray.value = state.xray;
     mats.glow.opacity = state.xray * 0.95 * solid;
     if (airways) airways.visible = state.xray > 0.01;
-    lineMats.forEach((m) => {
-      m.dashSize = m.userData.len * smooth(0.2, 1, state.line) + 1e-4;
-      m.opacity = smooth(0.1, 0.4, state.line);
-    });
     lineGroup.visible = state.line > 0.01;
+    if (lineGroup.visible) {
+      lineMats.forEach((m) => {
+        m.dashSize = m.userData.len * smooth(0.2, 1, state.line) + 1e-4;
+        m.opacity = smooth(0.1, 0.4, state.line);
+      });
+    }
 
-    // logo version: butter (secondary) or navy (primary) accents
-    const pv = variant === 'primary' ? 1 : 0;
-    recolor.accent.forEach((m) => m.color.lerp(pv ? accentPrimary : accentSecondary, 1 - Math.exp(-6 * dt)));
-    recolor.core.forEach((m) => m.color.lerp(pv ? corePrimary : coreSecondary, 1 - Math.exp(-6 * dt)));
+    const pv = variant === 'primary';
+    const kc = 1 - Math.exp(-6 * dt);
+    mats.butter.color.lerp(pv ? accentPrimary : accentSecondary, kc);
+    mats.pulse.color.lerp(pv ? accentPrimary : accentSecondary, kc);
+    mats.core.color.lerp(pv ? corePrimary : coreSecondary, kc);
 
-    // heartbeat glow travelling down the pulse line
     beat = Math.max(0, beat - dt * 0.9);
-    pulseUniforms.uHead.value = (time * (0.42 + beat * 0.8)) % 1.25 - 0.1;
+    pulseUniforms.uHead.value = ((time * (0.42 + beat * 0.8)) % 1.25) - 0.1;
     pulseUniforms.uGlow.value = 0.55 + beat * 1.2;
 
-    // haze overlay
     hazeMat.uniforms.uTime.value = time;
     hazeMat.uniforms.uHaze.value = state.haze;
     haze.visible = state.haze > 0.005;
 
-    // air particles: drawn into the trachea while holding, puffed out on release
-    const holding = breath.mode === 'hold';
+    // air: drawn into the trachea while holding, puffed out on release
     if (holding && airMode !== 'in') {
       airMode = 'in';
       for (let i = 0; i < AIR; i++) spawnAir(i, 'in');
@@ -558,7 +621,8 @@ export function createStage({ canvas, reduced = false, onProgress = () => {} }) 
       airMode = 'out';
       for (let i = 0; i < AIR; i++) spawnAir(i, 'out');
     }
-    if (airMode !== 'idle') {
+    air.visible = airMode !== 'idle';
+    if (air.visible) {
       let alive = 0;
       for (let i = 0; i < AIR; i++) {
         if (airLife[i] <= 0) continue;
@@ -583,33 +647,36 @@ export function createStage({ canvas, reduced = false, onProgress = () => {} }) 
       airGeo.attributes.position.needsUpdate = true;
       airMat.opacity = damp(airMat.opacity, airMode === 'in' ? 0.9 : alive ? 0.8 : 0, 6, dt);
       if (airMode === 'out' && !alive) airMode = 'idle';
-    } else {
-      airMat.opacity = 0;
     }
 
-    // decor kit floats, breathes, spins, and steps aside from the pointer
+    // decor: floats, breathes, spins, and steps aside from the pointer
     const field = state.decor;
-    decorGroup.rotation.y = damp(decorGroup.rotation.y, scrollY * 0.00018 + pointer.nx * 0.08, 2, dt);
-    decorGroup.rotation.x = damp(decorGroup.rotation.x, -pointer.ny * 0.05, 2, dt);
-    for (const d of decor) {
-      tmp.copy(d.base);
-      tmp.y += Math.sin(time * 0.6 + d.phase) * 0.18;
-      tmp.x += Math.cos(time * 0.4 + d.phase) * 0.1;
-      d.m.position.copy(tmp).add(d.push);
-      d.m.rotation.x += d.spin.x * dt;
-      d.m.rotation.y += d.spin.y * dt;
-      d.m.rotation.z += d.spin.z * dt * 0.5;
-      // screen-space push away from the pointer
-      tmp.copy(d.m.position).applyMatrix4(decorGroup.matrixWorld).project(camera);
-      const dx = tmp.x - pointer.nx;
-      const dy = tmp.y - pointer.ny;
-      const dist = Math.hypot(dx * camera.aspect, dy);
-      const force = dist < 0.35 ? (0.35 - dist) * 3.2 : 0;
-      d.push.x = damp(d.push.x, (dx / (dist || 1)) * force, 4, dt);
-      d.push.y = damp(d.push.y, (dy / (dist || 1)) * force, 4, dt);
-      const s = d.scale * field * (1 + b * 0.05);
-      d.m.scale.setScalar(Math.max(0.0001, s));
-      d.m.visible = s > 0.002;
+    decorMeshes.forEach((im) => (im.visible = decorOn));
+    if (decorOn) {
+      const spinY = scrollY * 0.00018 + pointer.nx * 0.08;
+      const cosY = Math.cos(spinY);
+      const sinY = Math.sin(spinY);
+      for (const d of decor) {
+        const bx = d.base.x + Math.cos(time * 0.4 + d.phase) * 0.1;
+        const by = d.base.y + Math.sin(time * 0.6 + d.phase) * 0.18;
+        const bz = d.base.z;
+        tmp.set(bx * cosY + bz * sinY, by, -bx * sinY + bz * cosY).add(d.push);
+        d.rot.x += d.spin.x * dt;
+        d.rot.y += d.spin.y * dt;
+        d.rot.z += d.spin.z * dt * 0.5;
+        proj.copy(tmp).project(camera);
+        const dx = proj.x - pointer.nx;
+        const dy = proj.y - pointer.ny;
+        const dist = Math.hypot(dx * camera.aspect, dy);
+        const force = dist < 0.35 ? (0.35 - dist) * 3.2 : 0;
+        d.push.x = damp(d.push.x, (dx / (dist || 1)) * force, 4, dt);
+        d.push.y = damp(d.push.y, (dy / (dist || 1)) * force, 4, dt);
+        quat.setFromEuler(d.rot);
+        scl.setScalar(Math.max(1e-4, d.scale * field * (1 + b * 0.05)));
+        place.compose(tmp, quat, scl);
+        for (const im of d.meshes) im.setMatrixAt(d.slot, out4.multiplyMatrices(place, im.userData.local));
+      }
+      decorMeshes.forEach((im) => (im.instanceMatrix.needsUpdate = true));
     }
 
     renderer.render(scene, camera);
@@ -624,13 +691,10 @@ export function createStage({ canvas, reduced = false, onProgress = () => {} }) 
     setVariant(v) {
       variant = v;
     },
-    replayBloom() {
-      replayBloom = 1;
-    },
     heartbeat,
     resize,
-    get scene() {
-      return info.scene;
+    get dpr() {
+      return dpr;
     },
   };
 }

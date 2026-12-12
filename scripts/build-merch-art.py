@@ -5,7 +5,7 @@ These are mockups made from the official logo and the mascot art. When the merch
 final designs, replace the files in design/merch/ (same names, same sizes) and rebuild the models.
 
 Usage: python scripts/build-merch-art.py
-Writes design/merch/{pin-logo,pin-ruri,pin-ora,sticker-logo,keychain-ora,tote-print}.png
+Writes design/merch/{pin-logo,pin-ruri,pin-ora,sticker-logo,keychain-ora}.png
 and blender/data/merch.json (outlines in units, y up).
 """
 import json
@@ -109,20 +109,6 @@ ora_small = ora.resize((640, int(640 * ora.height / ora.width)), Image.LANCZOS)
 key = die_cut(ora_small, 26)
 key.save(os.path.join(OUT, "keychain-ora.png"))
 key_outline, key_h = outline_units(key, 0.62)
-
-# tote print: Ruri and Ora hang from the bottom corners of a navy badge that holds the secondary logo
-tote = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
-r_small = ruri.copy()
-r_small.thumbnail((360, 440), Image.LANCZOS)
-o_small = ora.copy()
-o_small.thumbnail((330, 410), Image.LANCZOS)
-tote.alpha_composite(r_small, (90, 560))
-tote.alpha_composite(o_small, (1024 - o_small.width - 100, 590))
-badge = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
-ImageDraw.Draw(badge).rounded_rectangle((190, 150, 834, 700), radius=96, fill=NAVY + (255,))
-paste_center(badge, logo2, 470, -95)
-tote.alpha_composite(badge)
-tote.save(os.path.join(OUT, "tote-print.png"))
 
 json.dump({"sticker": {"outline": stk_outline, "height": stk_h, "width": 1.0},
            "keychain": {"outline": key_outline, "height": key_h, "width": 0.62}},

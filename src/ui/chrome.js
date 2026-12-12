@@ -59,6 +59,7 @@ export function createNav({ scrollTo }) {
   const rulerFill = $('[data-ruler-fill]');
   const ruler = $('.ruler');
   let lastY = 0;
+  let lastP = '';
 
   const setMenu = (open) => {
     menu.hidden = !open;
@@ -98,7 +99,8 @@ export function createNav({ scrollTo }) {
       const id = map[sceneName] || 'top';
       links.forEach((l) => l.classList.toggle('is-active', l.getAttribute('href') === `#${id}`));
       rulerItems.forEach((li) => li.classList.toggle('is-active', li.dataset.for === id));
-      rulerFill.style.setProperty('--p', docProgress.toFixed(4));
+      const p = docProgress.toFixed(3);
+      if (p !== lastP) rulerFill.style.setProperty('--p', (lastP = p));
       ruler.classList.toggle('is-quiet', sceneName === 'hero'); // the hero text starts where the index sits
     },
   };
@@ -142,6 +144,8 @@ export function createHud() {
         blip = Math.max(0, blip - 0.08);
         hist[W - 1] = breath.v + (blip > 0.6 ? (blip - 0.6) * 2.2 : 0);
       }
+      // nothing to draw when the monitor is hidden (small screens) or tucked away
+      if (hud.classList.contains('is-away') || !hud.offsetWidth) return;
       ctx.clearRect(0, 0, W, H);
       ctx.lineWidth = 1.6;
       ctx.strokeStyle = onLight ? '#dd083d' : '#ffeeb5';
@@ -175,10 +179,10 @@ export function createCursor({ reduced }) {
     el.classList.toggle('is-hover', !!e.target.closest?.('a, button, [data-ring], label, summary'));
   }, { passive: true });
   return {
-    update() {
+    update(b = 0) {
       x += (tx - x) * (reduced ? 1 : 0.2);
       y += (ty - y) * (reduced ? 1 : 0.2);
-      el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      el.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${(0.8 + b * 0.35).toFixed(3)})`;
     },
   };
 }

@@ -6,9 +6,24 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const between = (p, a, b) => p >= a && p < b;
 
+// element positions are measured once and again on resize, never inside the frame loop
+const geo = new Map();
+function measureAll() {
+  geo.forEach((g, el) => {
+    const r = el.getBoundingClientRect();
+    g.top = r.top + window.scrollY;
+    g.left = r.left;
+    g.height = el.offsetHeight;
+    g.width = r.width;
+  });
+}
+function track(el) {
+  geo.set(el, { top: 0, left: 0, height: 0, width: 0 });
+  return geo.get(el);
+}
 function progressOf(el, scrollY, vh) {
-  const top = el.getBoundingClientRect().top + scrollY;
-  return clamp01((scrollY - top) / Math.max(1, el.offsetHeight - vh));
+  const g = geo.get(el);
+  return clamp01((scrollY - g.top) / Math.max(1, g.height - vh));
 }
 
 // ---------------------------------------------------------------- "Tentang": words light up as you read
@@ -25,10 +40,15 @@ function setupStatement() {
     el.append(s, i < words.length - 1 ? ' ' : '');
   });
   const spans = $$('.w', el);
+  const g = track(el);
+  let lastN = -1;
   return (scrollY, vh) => {
-    const r = el.getBoundingClientRect();
-    const p = clamp01((vh * 0.82 - r.top) / (r.height + vh * 0.35));
+    const top = g.top - scrollY;
+    if (top > vh * 1.2 || top + g.height < -vh * 0.5) return;
+    const p = clamp01((vh * 0.82 - top) / (g.height + vh * 0.35));
     const n = Math.round(p * spans.length);
+    if (n === lastN) return;
+    lastN = n;
     spans.forEach((s, i) => s.classList.toggle('is-on', i < n));
   };
 }
@@ -38,6 +58,7 @@ function setupPhilo(stage) {
   const section = $('#logo');
   const notes = $$('.note', section);
   const ranges = [[0.12, 0.38], [0.38, 0.62], [0.62, 0.96]];
+  track(section);
   $$('[data-logo-variant]').forEach((b) =>
     b.addEventListener('click', () => {
       $$('[data-logo-variant]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
@@ -56,6 +77,7 @@ function setupHaze() {
   const story = $('.haze-story');
   const lines = $$('[data-haze-line]');
   const ranges = [[0.06, 0.3], [0.3, 0.54], [0.54, 0.8]];
+  track(story);
   return (scrollY, vh) => {
     const p = progressOf(story, scrollY, vh);
     lines.forEach((l, i) => l.classList.toggle('is-on', between(p, ...ranges[i])));
@@ -89,18 +111,18 @@ function setupChars() {
 
 // ---------------------------------------------------------------- Ruri and Ora swing on their ribbons
 function setupSwings(getVelocity) {
-  const items = $$('[data-swing]').map((el, i) => ({ el, a: 0, v: 0, phase: i * 1.7 }));
+  const items = $$('[data-swing]').map((el, i) => ({ el, g: track(el), a: 0, v: 0, phase: i * 1.7 }));
   let mx = -1e4;
   let my = -1e4;
   window.addEventListener('pointermove', (e) => ((mx = e.clientX), (my = e.clientY)), { passive: true });
   return (dt, t) => {
     const vel = getVelocity();
     for (const s of items) {
-      const r = s.el.getBoundingClientRect();
-      if (r.bottom < -50 || r.top > window.innerHeight + 50) continue;
-      const cx = r.left + r.width / 2;
-      const cy = r.top + r.height / 2;
-      const near = Math.hypot(mx - cx, my - cy) < r.width * 0.7 ? (mx < cx ? 1 : -1) * 22 : 0;
+      const top = s.g.top - window.scrollY;
+      if (!s.g.width || top + s.g.height < -50 || top > window.innerHeight + 50) continue;
+      const cx = s.g.left + s.g.width / 2;
+      const cy = top + s.g.height / 2;
+      const near = Math.hypot(mx - cx, my - cy) < s.g.width * 0.7 ? (mx < cx ? 1 : -1) * 22 : 0;
       const torque = -s.a * 16 - s.v * 2.4 + vel * 0.9 + near + Math.sin(t * 1.3 + s.phase) * 3;
       s.v += torque * dt;
       s.a += s.v * dt;
@@ -278,7 +300,10 @@ function setupRing(reduced) {
     if (e.key === 'ArrowRight') rot -= 360 / n;
     if (e.key === 'ArrowLeft') rot += 360 / n;
   });
+  let onScreen = false;
+  new IntersectionObserver(([e]) => (onScreen = e.isIntersecting)).observe(ring);
   return (dt, scrollVel) => {
+    if (!onScreen) return;
     if (!dragging) {
       vel += ((reduced ? 0 : 0.06) - vel) * Math.min(1, dt * 1.5);
       rot += vel + scrollVel * 0.02;
@@ -310,6 +335,8 @@ function setupReveals() {
 }
 
 export function setupSections({ stage, reduced, getVelocity }) {
+  new ResizeObserver(() => measureAll()).observe(document.body);
+  window.addEventListener('load', measureAll);
   $$('.hero__word b').forEach((b, i) => b.style.setProperty('--i', String(i)));
   const statement = setupStatement();
   const philo = setupPhilo(stage);
@@ -333,6 +360,7 @@ export function setupSections({ stage, reduced, getVelocity }) {
   });
   $$('[data-products], [data-team]').forEach((el) => watch.observe(el, { childList: true }));
 
+  measureAll();
   let t = 0;
   return (dt, scrollY, vh) => {
     t += dt;

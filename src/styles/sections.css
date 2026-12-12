@@ -14,7 +14,7 @@
   font-size: clamp(4.4rem, 1rem + 16.5vw, 18rem);
   color: var(--butter);
   text-shadow: 0.03em 0.04em 0 var(--red);
-  letter-spacing: calc(var(--breath) * 0.02em);
+  transform-origin: 50% 100%;
 }
 .hero__word b { display: inline-block; font-weight: 400; animation: letter 6s var(--ease-breath) infinite; animation-delay: calc(var(--i, 0) * -0.22s); will-change: transform; }
 @keyframes letter { 0%, 100% { transform: translateY(0) scale(1); } 45% { transform: translateY(-3.5%) scale(1.025, 1.04); } }
@@ -167,7 +167,15 @@ dialog::backdrop { background: rgb(8 14 32 / 0.55); -webkit-backdrop-filter: blu
 .product__stage { position: relative; min-height: 320px; background: radial-gradient(circle at 50% 45%, var(--butter-100), var(--butter) 82%); }
 .product__stage canvas { width: 100%; height: 100%; touch-action: none; cursor: grab; }
 .product__stage canvas:active { cursor: grabbing; }
-.product__drag { position: absolute; left: 50%; bottom: 1rem; translate: -50% 0; color: var(--navy); opacity: 0.6; pointer-events: none; }
+.product__drag { position: absolute; left: 50%; bottom: 0.9rem; translate: -50% 0; width: max-content; max-width: 88%; text-align: center; color: var(--navy); opacity: 0.72; pointer-events: none; text-wrap: balance; }
+.studio-modes { position: absolute; top: 0.9rem; left: 50%; translate: -50% 0; display: flex; gap: 0.25rem; padding: 0.3rem; border-radius: 999px; background: rgb(26 45 84 / 0.82); }
+.studio-modes:empty { display: none; }
+.studio-modes button { min-height: 38px; padding: 0 1rem; border: 0; border-radius: 999px; background: transparent; color: var(--cream); font-weight: 700; font-size: 0.88rem; }
+.studio-modes button[aria-pressed='true'] { background: var(--butter); color: var(--navy); }
+.studio-modes button:not([aria-pressed]):active { transform: scale(0.95); }
+.card { transition: transform 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out); }
+.card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(380px circle at var(--gx, 50%) var(--gy, 0%), rgb(255 255 255 / 0.22), transparent 50%); opacity: 0; transition: opacity 0.4s; }
+.card:hover::after { opacity: 1; }
 .product__info { display: grid; align-content: start; gap: 0.8rem; padding: clamp(1.4rem, 3vw, 2.4rem); padding-top: 3.2rem; overflow: auto; }
 .product__info h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(2rem, 1.4rem + 1.8vw, 2.8rem); line-height: 1; color: var(--butter); }
 .product__price { font-weight: 800; color: var(--butter); }

@@ -1,9 +1,9 @@
-"""Build the merch models (pin, sticker, keychain, tote bag) and studio shots for the shop.
+"""Build the merch models (pin, sticker, keychain) and studio shots for the shop.
 
 Run from the repo root after scripts/build-merch-art.py:
   blender -b --factory-startup --python blender/build_merch.py -- [--render]
 
-Outputs: blender/out/merch.glb with groups Pin, Sticker, Keychain, Tote (each at the origin; the site shows one at a time)
+Outputs: blender/out/merch.glb with groups Pin, Sticker, Keychain (each at the origin; the site shows one at a time)
          blender/out/merch-<id>.png studio shots with transparent background when --render is given
 """
 import json
@@ -220,58 +220,6 @@ big.name = "KeychainLoop"
 big.data.materials.append(METAL)
 big.parent = keych
 
-# ---------------------------------------------------------------- tote bag
-tote = empty("Tote")
-bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 0))
-body = bpy.context.active_object
-body.name = "ToteBody"
-body.scale = (0.8, 0.07, 0.88)
-bpy.ops.object.transform_apply(scale=True)
-bev = body.modifiers.new("Bevel", "BEVEL")
-bev.width = 0.03
-bev.segments = 4
-sub = body.modifiers.new("Sub", "SUBSURF")
-sub.levels = 2
-tex = bpy.data.textures.new("Wrinkles", "CLOUDS")
-tex.noise_scale = 0.35
-disp = body.modifiers.new("Wrinkles", "DISPLACE")
-disp.texture = tex
-disp.strength = 0.012
-for m in list(body.modifiers):
-    bpy.context.view_layer.objects.active = body
-    bpy.ops.object.modifier_apply(modifier=m.name)
-for p in body.data.polygons:
-    p.use_smooth = True
-body.data.materials.append(CANVAS)
-body.parent = tote
-bm = bmesh.new()
-bmesh.ops.create_grid(bm, x_segments=24, y_segments=24, size=0.36)
-for v in bm.verts:
-    v.co = Vector((v.co.x, -0.041 - 0.004 * math.cos(v.co.x * 4), v.co.y - 0.02))
-decal = mesh_obj("TotePrint", bm, mat_image("ToteArt", "tote-print.png", rough=0.8, coat=0.0, alpha=True), tote)
-planar_uv(decal.data, 0.72, 0.72, 0, -0.02)
-for side in (-1, 1):
-    cu = bpy.data.curves.new(f"Strap{side}", "CURVE")
-    cu.dimensions = "3D"
-    cu.extrude = 0.034
-    cu.bevel_depth = 0.004
-    sp = cu.splines.new("BEZIER")
-    sp.bezier_points.add(2)
-    pts = [(-0.22, 0.0, 0.43), (0.0, 0.0, 0.86), (0.22, 0.0, 0.43)]
-    for bp, co in zip(sp.bezier_points, pts):
-        bp.co = Vector((co[0], side * 0.03, co[2]))
-        bp.handle_left_type = bp.handle_right_type = "AUTO"
-    strap = bpy.data.objects.new(f"ToteStrap{'L' if side < 0 else 'R'}", cu)
-    link(strap, tote)  # points are already in the bag's plane (x right, z up)
-    bpy.context.view_layer.objects.active = strap
-    for o in bpy.context.view_layer.objects:
-        o.select_set(o == strap)
-    bpy.ops.object.convert(target="MESH")
-    strap = bpy.context.view_layer.objects.active
-    strap.data.materials.append(NAVY_FAB)
-    for p in strap.data.polygons:
-        p.use_smooth = True
-
 bpy.ops.export_scene.gltf(filepath=os.path.join(OUT_DIR, "merch.glb"), export_format="GLB", export_yup=True,
                           export_apply=True, export_animations=False, export_cameras=False, export_lights=False)
 print("MERCH exported")
@@ -306,7 +254,7 @@ if "--render" in ARGS:
         lo.location = loc
         lo.rotation_euler = (Vector((0, 0, 0.1)) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
 
-    groups = {"Pin": pin, "Sticker": sticker, "Keychain": keych, "Tote": tote}
+    groups = {"Pin": pin, "Sticker": sticker, "Keychain": keych}
 
     def only(group):
         for g in groups.values():
@@ -319,7 +267,6 @@ if "--render" in ARGS:
         ("pin-ora", "Pin", (0.15, -2.2, 0.35), 1.0, "pin-ora.png"),
         ("sticker", "Sticker", (0.3, -3.6, 0.9), 1.0, None),
         ("keychain", "Keychain", (0.25, -3.4, 0.6), 1.0, None),
-        ("tote", "Tote", (0.45, -3.3, 0.75), 1.0, None),
     ]
     tex_node = bpy.data.materials["PinPrint"].node_tree.nodes["Image Texture"]
     edge = principled(bpy.data.materials["PinEdge"])
@@ -329,7 +276,7 @@ if "--render" in ARGS:
         if pin_tex:
             tex_node.image = bpy.data.images.load(os.path.join(ART, pin_tex))
             edge.inputs["Base Color"].default_value = srgb(edges[pin_tex])
-        target = Vector((0, 0, 0.12 if group == "Keychain" else (0.2 if group == "Tote" else 0)))
+        target = Vector((0, 0, 0.12 if group == "Keychain" else 0))
         cam.location = cam_loc
         cam.rotation_euler = (target - Vector(cam_loc)).to_track_quat("-Z", "Y").to_euler()
         groups[group].rotation_euler = (0, 0, math.radians(-14 if group != "Pin" else -18))
