@@ -1,4 +1,4 @@
-// Merch shop: product cards, a 3D viewer for each product (Blender models), a cart kept in localStorage,
+// Merch shop: floating 3D products (showcase.js), a dialog with a hands-on 3D viewer, a cart kept in localStorage,
 // and an order message sent to WhatsApp when the committee sets a number, otherwise to Instagram DM.
 import { toast } from '../ui/chrome.js';
 
@@ -7,6 +7,9 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const KEY = 'breathe-cart-v1';
 const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
 const priceText = (p) => (typeof p === 'number' ? rupiah.format(p) : 'Harga diumumkan di @poa.breathe');
+// a variant's still picture: a rendered product photo, or the print itself for the sticker set
+const thumb = (v, alt = '') =>
+  v.image ? pic(v.image, 480, alt) : `<img src="${v.thumb}" alt="${alt}" width="480" height="480" loading="lazy" decoding="async">`;
 const pic = (name, size, alt = '') =>
   `<picture><source type="image/avif" srcset="/img/merch/${name}-${size}.avif"><img src="/img/merch/${name}-${size}.webp" alt="${alt}" width="${size}" height="${size}" loading="lazy" decoding="async"></picture>`;
 
@@ -47,35 +50,48 @@ export async function setupShop() {
   let cart = loadCart().filter((i) => byId[i.id]);
   const save = () => localStorage.setItem(KEY, JSON.stringify(cart));
 
-  // cards
+  // the products float on the page with their name underneath; the 3D arrives when the section comes near,
+  // and until then (or without WebGL) a still picture holds the same spot
   grid.innerHTML = '';
-  for (const item of data.items) {
-    const v0 = item.variants[0];
-    const card = document.createElement('article');
-    card.className = 'card glass';
-    card.innerHTML = `
-      <div class="card__media">${pic(v0.image, 480, item.name)}<span class="card__badge">3D</span></div>
-      <div class="card__body">
-        <p class="card__kind"></p><h3 class="card__name"></h3><p class="card__price"></p>
-        <button class="card__btn" type="button">Lihat dan pilih</button>
-      </div>`;
-    $('.card__kind', card).textContent = item.kind;
-    $('.card__name', card).textContent = item.name;
-    $('.card__price', card).textContent = priceText(item.price);
-    $('.card__btn', card).addEventListener('click', () => openProduct(item));
-    grid.append(card);
-    // cards lean toward the pointer, with a soft glare where the light would catch
-    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      card.addEventListener('pointermove', (e) => {
-        const r = card.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - 0.5;
-        const y = (e.clientY - r.top) / r.height - 0.5;
-        card.style.transform = `perspective(900px) rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 9).toFixed(2)}deg) translateY(-4px)`;
-        card.style.setProperty('--gx', `${(x + 0.5) * 100}%`);
-        card.style.setProperty('--gy', `${(y + 0.5) * 100}%`);
-      });
-      card.addEventListener('pointerleave', () => (card.style.transform = ''));
+  const pieces = data.items.map((item, i) => {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'piece';
+    el.style.setProperty('--i', i);
+    el.innerHTML = `
+      <span class="piece__space"><span class="piece__shadow"></span>${thumb(item.variants[0], item.name)}</span>
+      <span class="piece__label">
+        <span class="piece__kind"></span><span class="piece__name"></span><span class="piece__price"></span>
+        <span class="piece__cta">Lihat dan pilih</span>
+      </span>`;
+    el.setAttribute('aria-label', `${item.name}. Lihat detail dan pilih`);
+    $('.piece__kind', el).textContent = item.kind;
+    $('.piece__name', el).textContent = item.name;
+    $('.piece__price', el).textContent = priceText(item.price);
+    grid.append(el);
+    return { el, item };
+  });
+  const webgl = (() => {
+    try {
+      return !!document.createElement('canvas').getContext('webgl2');
+    } catch {
+      return false;
     }
+  })();
+  if (webgl) {
+    const near = new IntersectionObserver(
+      async ([e]) => {
+        if (!e.isIntersecting) return;
+        near.disconnect();
+        const { createShowcase } = await import('./showcase.js');
+        createShowcase({ root: grid, pieces, reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches, onOpen: openProduct });
+      },
+      { rootMargin: '900px 0px' },
+    );
+    near.observe(grid);
+  } else {
+    grid.classList.add('is-in');
+    pieces.forEach(({ el, item }) => el.addEventListener('click', () => openProduct(item)));
   }
 
   // product dialog
@@ -179,7 +195,7 @@ export async function setupShop() {
       else unknown = true;
       const li = document.createElement('li');
       li.className = 'cart__item';
-      li.innerHTML = `${pic(v.image, 480)}<div><strong></strong><small></small></div>
+      li.innerHTML = `${thumb(v)}<div><strong></strong><small></small></div>
         <div class="stepper"><button type="button" data-d="-1" aria-label="Kurangi">&minus;</button><output></output><button type="button" data-d="1" aria-label="Tambah">+</button></div>`;
       $('strong', li).textContent = item.name;
       $('small', li).textContent = `${v.label} · ${priceText(item.price)}`;

@@ -349,10 +349,10 @@ export function setupSections({ stage, reduced, getVelocity }) {
   setupTeam();
   const ring = setupRing(reduced);
   const io = setupReveals();
-  // cards added later (shop, team) join the reveal
+  // team units added later join the reveal
   const watch = new MutationObserver((muts) => {
     muts.forEach((m) => m.addedNodes.forEach((n) => {
-      if (n.nodeType === 1 && n.matches('.card, .unit')) {
+      if (n.nodeType === 1 && n.matches('.unit')) {
         n.setAttribute('data-reveal', '');
         io.observe(n);
       }

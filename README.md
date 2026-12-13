@@ -27,7 +27,8 @@ npm run build    # hasil ada di dist/
 | Pilihan pengambilan merch | `public/data/merch.json` bagian `pickup` |
 | BPH, koordinator, staf, tautan kerja | `public/data/panitia.json` |
 | Kunci pengumuman staf | `public/data/panitia.json` bagian `config.announceAt`, contoh `"2027-01-02T19:00:00+07:00"` |
-| Foto produk | `public/img/merch/` (nama file sama, versi `-480` dan `-900`, format WebP dan AVIF) |
+| Foto pin | `public/img/merch/` (nama file sama, versi `-480` dan `-900`, format WebP dan AVIF) |
+| Desain stiker set (3 desain, 5,5 x 5,5 cm) | simpan PNG persegi di `design/merch/sticker-logo.png`, `sticker-ruri.png`, `sticker-ora.png`, lalu jalankan `python scripts/build-sticker-set.py` |
 
 Teks halaman utama ada langsung di `index.html`.
 
@@ -43,7 +44,8 @@ python scripts/inflate.py lungs         # bentuk paru-paru yang mengembang dari 
 python scripts/inflate.py decor
 blender -b --factory-startup --python blender/build_lungs.py -- --blend
 blender -b --factory-startup --python blender/build_decor.py
-python scripts/build-merch-art.py       # gambar cetak merch (mockup)
+python scripts/build-merch-art.py       # gambar cetak pin (mockup)
+python scripts/build-sticker-set.py     # tekstur stiker set (mockup)
 blender -b --factory-startup --python blender/build_merch.py -- --render
 blender -b blender/lungs.blend --python blender/render_og.py
 python scripts/build-og.py              # gambar share 1200x630

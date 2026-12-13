@@ -1,9 +1,9 @@
-"""Build the merch models (pin, sticker, keychain) and studio shots for the shop.
+"""Build the pin model and its studio shots for the shop. (The sticker set is drawn live in the browser.)
 
 Run from the repo root after scripts/build-merch-art.py:
   blender -b --factory-startup --python blender/build_merch.py -- [--render]
 
-Outputs: blender/out/merch.glb with groups Pin, Sticker, Keychain (each at the origin; the site shows one at a time)
+Outputs: blender/out/merch.glb with the group Pin at the origin
          blender/out/merch-<id>.png studio shots with transparent background when --render is given
 """
 import json
@@ -18,7 +18,6 @@ from mathutils import Vector, geometry
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 ART = os.path.join(ROOT, "design/merch")
-DATA = json.load(open(os.path.join(ROOT, "blender/data/merch.json")))
 OUT_DIR = os.path.join(ROOT, "blender/out")
 os.makedirs(OUT_DIR, exist_ok=True)
 
@@ -189,37 +188,6 @@ for v in bm.verts:
     v.co = Vector((v.co.z, 0.065, v.co.x * 0 + v.co.y + 0.05))
 mesh_obj("PinNeedle", bm, METAL, pin)
 
-# ---------------------------------------------------------------- sticker (die-cut logo)
-st = DATA["sticker"]
-sticker = empty("Sticker")
-slab("StickerSheet", st["outline"], 0.008, mat_image("StickerPrint", "sticker-logo.png", rough=0.25, coat=0.8), WHITE, sticker, spacing=0.035, bend=0.06)
-
-# ---------------------------------------------------------------- keychain (acrylic Ora charm)
-kc = DATA["keychain"]
-keych = empty("Keychain")
-acrylic = bpy.data.materials.new("Acrylic")
-b = principled(acrylic)
-b.inputs["Base Color"].default_value = srgb("#F4F8FF")
-b.inputs["Roughness"].default_value = 0.03
-b.inputs["IOR"].default_value = 1.49
-b.inputs["Transmission Weight"].default_value = 1.0
-slab("KeychainAcrylic", kc["outline"], 0.05, acrylic, acrylic, keych, spacing=0.04)
-print_layer = slab("KeychainPrint", kc["outline"], 0.002, mat_image("KeychainArt", "keychain-ora.png", rough=0.4, coat=0.0), WHITE, keych, spacing=0.04)
-print_layer.location.y = 0.022  # printed on the back, seen through the acrylic
-top = max(kc["outline"], key=lambda p: p[1])
-bpy.ops.mesh.primitive_torus_add(major_radius=0.055, minor_radius=0.007, major_segments=48, minor_segments=12,
-                                 location=(top[0], 0, top[1] + 0.045), rotation=(0, math.pi / 2, 0))
-ring = bpy.context.active_object
-ring.name = "KeychainRing"
-ring.data.materials.append(METAL)
-ring.parent = keych
-bpy.ops.mesh.primitive_torus_add(major_radius=0.13, minor_radius=0.009, major_segments=64, minor_segments=12,
-                                 location=(top[0], 0, top[1] + 0.22), rotation=(math.pi / 2, 0, 0))
-big = bpy.context.active_object
-big.name = "KeychainLoop"
-big.data.materials.append(METAL)
-big.parent = keych
-
 bpy.ops.export_scene.gltf(filepath=os.path.join(OUT_DIR, "merch.glb"), export_format="GLB", export_yup=True,
                           export_apply=True, export_animations=False, export_cameras=False, export_lights=False)
 print("MERCH exported")
@@ -254,7 +222,7 @@ if "--render" in ARGS:
         lo.location = loc
         lo.rotation_euler = (Vector((0, 0, 0.1)) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
 
-    groups = {"Pin": pin, "Sticker": sticker, "Keychain": keych}
+    groups = {"Pin": pin}
 
     def only(group):
         for g in groups.values():
@@ -265,8 +233,6 @@ if "--render" in ARGS:
         ("pin-logo", "Pin", (0.15, -2.2, 0.35), 1.0, "pin-logo.png"),
         ("pin-ruri", "Pin", (0.15, -2.2, 0.35), 1.0, "pin-ruri.png"),
         ("pin-ora", "Pin", (0.15, -2.2, 0.35), 1.0, "pin-ora.png"),
-        ("sticker", "Sticker", (0.3, -3.6, 0.9), 1.0, None),
-        ("keychain", "Keychain", (0.25, -3.4, 0.6), 1.0, None),
     ]
     tex_node = bpy.data.materials["PinPrint"].node_tree.nodes["Image Texture"]
     edge = principled(bpy.data.materials["PinEdge"])
@@ -276,7 +242,7 @@ if "--render" in ARGS:
         if pin_tex:
             tex_node.image = bpy.data.images.load(os.path.join(ART, pin_tex))
             edge.inputs["Base Color"].default_value = srgb(edges[pin_tex])
-        target = Vector((0, 0, 0.12 if group == "Keychain" else 0))
+        target = Vector((0, 0, 0))
         cam.location = cam_loc
         cam.rotation_euler = (target - Vector(cam_loc)).to_track_quat("-Z", "Y").to_euler()
         groups[group].rotation_euler = (0, 0, math.radians(-14 if group != "Pin" else -18))
